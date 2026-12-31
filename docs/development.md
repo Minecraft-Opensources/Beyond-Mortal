@@ -52,3 +52,14 @@ The server logs `Couldn't load tag ... missing following references` while start
 ## Contributing
 
 Issues and pull requests are welcome. Say which Horizon build you used and what you did in game.
+
+## Releasing
+
+GitHub Actions ([build.yml](../.github/workflows/build.yml)) tests and builds every push and pull request, and keeps the `.hmod` as a workflow artifact.
+
+To publish a release:
+
+1. Set `version` in `horizon-mod.toml` and `Cargo.toml`, build once so `Cargo.lock` follows, and commit.
+2. Tag that commit and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
+
+The workflow checks that the tag matches the version, then attaches `beyond_mortal.hmod` and its SHA-256 to a GitHub release. Versions starting with `0.` are marked as pre-releases.
