@@ -85,7 +85,7 @@ fn settings(page: &Page) -> String {
         r#"{{"label":"Defaults","action":{{"type":"minecraft:custom","id":"{RESET}","payload":{{"page":"{}"}}}}}}"#,
         page.id
     );
-    dialog(page.title, &inputs, &[save, reset, open_button("Back", back)], 3)
+    dialog(page.title, &inputs, &[save, reset, open_button("Back", back)], 2)
 }
 
 /// The dialog for "main", a category or a page.

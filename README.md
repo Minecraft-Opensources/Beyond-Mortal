@@ -6,6 +6,18 @@ It runs entirely on the server as a sandboxed WebAssembly mod. Players install n
 
 > **Status: beta testing.** The mod builds, loads on a Horizon server and its enchantments can be applied. What they do in play has **not been tested yet**. See [what is verified](docs/development.md#what-is-verified).
 
+## Screenshots
+
+| Motherlode: before | After one hit: 12 ores |
+|---|---|
+| ![A block of 12 coal ores](docs/images/vein_before.png) | ![All ores mined at once](docs/images/vein_after.png) |
+
+The operator settings menu (`/bm`):
+
+| Main menu | Category | One enchantment |
+|---|---|---|
+| ![Settings categories](docs/images/menu.png) | ![Sword and axe list](docs/images/combat.png) | ![Final Verdict settings](docs/images/page.png) |
+
 ## Highlights
 
 - **Mining:** break whole ore veins, fell natural trees, dig 3x3, smelt drops

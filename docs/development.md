@@ -42,7 +42,9 @@ On Horizon `nightly-2026-12-30-66610a2`:
 - The server starts with the mod and all 29 enchantments can be applied from the console
 - They are in the enchanting table, loot and trade tags
 
-**Not tested:** any behavior that needs a player, the effects, core recipes and anvil results, achievements, and joining with an unmodded client.
+Checked in game on v0.2.0: the settings menu opens, navigates and saves, and Motherlode mines a whole vein and awards its achievement.
+
+**Not tested:** the other enchantments, most effects, core recipes and anvil results, the other achievements, and joining with an unmodded client.
 
 The server logs `Couldn't load tag ... missing following references` while starting. The tags were correct once the server was running.
 
