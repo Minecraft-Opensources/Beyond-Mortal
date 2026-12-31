@@ -2,6 +2,7 @@
 Edit CTL and the server folder for your machine. Drives the running game with horizon-ctl and checks every enchantment.
 Usage: python ingame.py [test_name ...]"""
 import json
+import socket
 import os
 import re
 import subprocess
@@ -13,18 +14,30 @@ Y = 150
 marker = 0
 
 
+_link = None
+
+
 def ctl(*args):
-    out = subprocess.run([CTL, *map(str, args)], capture_output=True, text=True,
-                         encoding="utf-8", errors="replace", timeout=60).stdout
+    """One line to the game's control socket, kept open: far quicker than starting horizon-ctl."""
+    global _link
+    if _link is None:
+        with open(os.path.join(os.environ["TEMP"], "horizon-control.json")) as f:
+            endpoint = json.load(f)
+        link = socket.create_connection(("127.0.0.1", endpoint["port"]), timeout=90).makefile("rwb")
+        link.write(f"auth {endpoint['token']}\n".encode())
+        link.flush()
+        link.readline()
+        _link = link
+    _link.write((" ".join(map(str, args)) + "\n").encode("utf-8"))
+    _link.flush()
     try:
-        return json.loads(out.strip().splitlines()[-1])
-    except (ValueError, IndexError):
-        return {"raw": out}
+        return json.loads(_link.readline())
+    except ValueError:
+        return {}
 
 
 def cmd(text):
     ctl("command", text)
-    time.sleep(0.15)
 
 
 def ask(text):
@@ -41,7 +54,7 @@ def ask(text):
             start = max(i for i, l in enumerate(lines) if l.endswith(a))
             end = max(i for i, l in enumerate(lines) if l.endswith(b))
             return " | ".join(lines[start + 1:end])
-        time.sleep(0.2)
+        time.sleep(0.05)
     return ""
 
 

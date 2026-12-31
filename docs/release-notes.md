@@ -1,4 +1,12 @@
-The first full release of **Beyond Mortal**: 29 enchantments, 3 Limit Breaker cores, 35 achievements and a final reward for Horizon servers. It runs entirely on the server; players install nothing.
+**Update now if you run 1.0.0:** this fixes lost ores.
+
+## Fixed in 1.0.1
+
+- **Motherlode and Earthshaker destroyed blocks the tool could not harvest**, dropping nothing (for example a whole diamond vein mined with a stone pickaxe). They now leave those blocks alone.
+
+Tested in game: all 19 ores plain, with Silk Touch and with Fortune III; Dragon's Breath Forge on iron, gold, copper and ancient debris; the 64-ore limit, sneaking, weak and breaking tools, Void Pocket and creative mode. 75 of 75 cases passed (`tools/vein_test.py`).
+
+Everything below describes the mod as a whole.
 
 Built for Horizon `nightly-2026-12-30` (`66610a2`).
 
@@ -107,22 +115,22 @@ Horizon may log `Couldn't load tag ... missing following references` while start
 
 **Motherlode, before and after**
 
-![Coal vein](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/vein_before.png)
-![Vein mined](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/vein_after.png)
+![Coal vein](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/vein_before.png)
+![Vein mined](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/vein_after.png)
 
 **Item details**
 
-![Enchantment names](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/tooltip.png)
-![Core description](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/core.png)
+![Enchantment names](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/tooltip.png)
+![Core description](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/core.png)
 
 **In-game guide**
 
-![Guide menu](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide.png)
-![Enchantment details](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide_list.png)
-![Core recipe](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide_recipe.png)
-![Operator settings](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/settings.png)
+![Guide menu](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/guide.png)
+![Enchantment details](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/guide_list.png)
+![Core recipe](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/guide_recipe.png)
+![Operator settings](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/settings.png)
 
 **Mortal's Crown, standing and running**
 
-![Crown and cape](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/cape_still.png)
-![Cape while running](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/cape_run.png)
+![Crown and cape](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/cape_still.png)
+![Cape while running](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/cape_run.png)

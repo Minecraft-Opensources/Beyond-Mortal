@@ -111,18 +111,23 @@ fn extra_blocks(
     let origin = event.state;
     let level = player.level(host)?;
     let block_at = |p| level.block_state(host, p);
+    // A tool too weak for a block would destroy it and drop nothing.
+    let harvests = |s| player.has_correct_tool_for_drops(host, s) == Some(true);
 
     if util::level(tool, "motherlode") > 0 {
         let group = ORE_TAGS.iter().copied().find(|tag| in_tag(host, origin, tag));
         let other = OTHER_ORES
             .iter()
             .any(|id| host.block_key(id) == Some(origin.block()));
-        if group.is_some() || other {
+        if (group.is_some() || other) && harvests(origin) {
             let limit = config::get("motherlode", "limit") as usize;
             let found = search::vein(event.pos, limit, |p| {
-                block_at(p).is_some_and(|s| match group {
-                    Some(tag) => in_tag(host, s, tag),
-                    None => s.block() == origin.block(),
+                block_at(p).is_some_and(|s| {
+                    harvests(s)
+                        && match group {
+                            Some(tag) => in_tag(host, s, tag),
+                            None => s.block() == origin.block(),
+                        }
                 })
             });
             return Some(("motherlode", found));
@@ -158,6 +163,7 @@ fn extra_blocks(
         let found = search::square(event.pos, face, radius, |p| {
             block_at(p).is_some_and(|s| {
                 in_tag(host, s, tag)
+                    && harvests(s)
                     && host
                         .block_states()
                         .destroy_speed(s)
