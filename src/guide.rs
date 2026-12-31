@@ -1,7 +1,7 @@
 //! The player guide: what each enchantment does, what it goes on and how to get it, the
 //! core recipes and the achievements. Open to everyone. No game calls, so it is unit tested.
 use crate::config::{self, Page};
-use crate::gui::{Action, Button, View, about, button, icon_for, layout};
+use crate::gui::{Action, Button, View, about, button, layout};
 
 pub const MAIN: &str = "guide";
 const GET: &str = "guide:get";
@@ -22,6 +22,7 @@ fn goes_on(id: &str) -> (&'static str, &'static str) {
         "earthshaker" => ("Pickaxes and shovels", "Pickaxes and shovels"),
         "void_pocket" => ("Mining tools", "Mining tools"),
         "reapers_sweep" => ("Hoes", "Hoes"),
+        "haste" => ("Pickaxes, axes, shovels, hoes", "Mining tools"),
         "sages_insight" => ("Weapons and mining tools", "Weapons and mining tools"),
         "skyfall" => ("Swords, axes, spears, maces", "Swords, spears and axes"),
         "bloodthirst" | "winters_bite" | "serpents_kiss" | "final_verdict" | "headhunter"
@@ -34,6 +35,12 @@ fn goes_on(id: &str) -> (&'static str, &'static str) {
         "moon_leap" | "meteor_crash" => ("Boots", "Boots"),
         "windrunner" => ("Leggings", "Leggings"),
         "comet_wings" => ("Elytra", ""),
+        "maelstrom" | "tidal_rush" => ("Tridents", "Tridents"),
+        "grapple" | "anglers_fortune" => ("Fishing rods", "Fishing rods"),
+        "bulwark" | "retaliation" => ("Shields", ""),
+        "quake" => ("Maces", "Maces"),
+        "sky_step" => ("Boots", "Boots"),
+        "magnetism" => ("Leggings", "Leggings"),
         "soulbound" => ("Almost anything", ""),
         _ => ("", ""),
     }
@@ -42,11 +49,12 @@ fn goes_on(id: &str) -> (&'static str, &'static str) {
 /// Where an enchantment's book is common in chests, matching tools/gen_data.py.
 fn home(id: &str) -> &'static str {
     match id {
-        "motherlode" | "lumberjacks_wrath" | "earthshaker" | "reapers_sweep" | "sages_insight"
-        | "tidecaller" | "windrunner" | "moon_leap" | "winters_bite" | "bloodthirst"
+        "maelstrom" | "tidal_rush" | "grapple" | "anglers_fortune" | "motherlode" | "lumberjacks_wrath" | "earthshaker" | "reapers_sweep" | "sages_insight"
+        | "haste" | "tidecaller" | "windrunner" | "moon_leap" | "winters_bite" | "bloodthirst"
         | "arrow_storm" | "deadeye" => "Overworld",
         "dragons_breath_forge" | "serpents_kiss" | "final_verdict" | "headhunter"
-        | "cornered_beast" | "starburst" | "titans_heart" | "meteor_crash" => "Nether",
+        | "cornered_beast" | "starburst" | "titans_heart" | "meteor_crash" | "bulwark"
+        | "retaliation" | "quake" => "Nether",
         _ => "End",
     }
 }
@@ -55,6 +63,15 @@ fn home(id: &str) -> &'static str {
 fn detail(id: &str) -> Vec<String> {
     let n = |key: &str| config::get(id, key);
     match id {
+        "maelstrom" => vec!["Throw it: mobs near the hit are pulled in".into()],
+        "tidal_rush" => vec!["Dolphin's grace while in water".into()],
+        "grapple" => vec!["Cast at a block or mob, then reel in".into()],
+        "anglers_fortune" => vec![format!("{}% per level for a second catch", n("chance"))],
+        "bulwark" | "retaliation" => vec!["Works when your shield blocks a hit".into()],
+        "quake" => vec!["Strike after falling a short way".into()],
+        "sky_step" => vec!["Press jump again in the air".into()],
+        "magnetism" => vec!["Sneak to switch it off".into()],
+        "haste" => vec!["Haste I / II / III while held".into()],
         "motherlode" => vec![format!("Up to {} ores. Sneak to mine one", n("limit"))],
         "lumberjacks_wrath" => vec![
             format!("Natural trees only, up to {} logs", n("limit")),
@@ -88,9 +105,15 @@ fn entry(slot: usize, page: &'static Page, have: &[&str]) -> Button {
     let (_, text) = about(page.id);
     let (fits, table) = goes_on(page.id);
     let max = if page.levels > 1 { config::get(page.id, "max_level") } else { 1 };
-    let mut b = button(slot, icon_for(page, on), page.title, if on { "gold" } else { "gray" }, Action::Nothing);
-    b.glint = on;
+    // A plain book until the player collects it, then an enchanted one. Grey when switched off.
     let collected = have.contains(&page.id);
+    let icon = match (on, collected) {
+        (false, _) => "gray_dye",
+        (true, true) => "enchanted_book",
+        (true, false) => "book",
+    };
+    let mut b = button(slot, icon, page.title, if on { "gold" } else { "gray" }, Action::Nothing);
+    b.glint = on && collected;
     if collected {
         b.name = format!("\u{2714} {}", page.title);
         b.color = "green";
@@ -323,7 +346,16 @@ mod tests {
     fn collected_enchantments_are_ticked_and_counted() {
         let names: Vec<String> = view(MAIN, false, &["skyfall"]).buttons.into_iter().map(|b| b.name).collect();
         assert!(names.iter().any(|n| n == "\u{2714} Skyfall"));
-        assert!(names.iter().any(|n| n == "Collected 1 of 29"));
+        assert!(names.iter().any(|n| n == "Collected 1 of 39"));
+    }
+
+    #[test]
+    fn a_book_turns_enchanted_once_collected() {
+        let icon = |have: &[&str]| {
+            view(MAIN, false, have).buttons.into_iter().find(|b| b.name.ends_with("Skyfall")).unwrap().icon
+        };
+        assert_eq!(icon(&[]), "book");
+        assert_eq!(icon(&["skyfall"]), "enchanted_book");
     }
 
     #[test]

@@ -55,6 +55,51 @@
           "name": "minecraft:book",
           "modifier": {
             "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:maelstrom"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:tidal_rush"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:grapple"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:anglers_fortune"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:haste"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
             "options": "beyond_mortal:tidecaller"
           }
         },
@@ -190,6 +235,33 @@
           "name": "minecraft:book",
           "modifier": {
             "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:bulwark"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:retaliation"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:quake"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
             "options": "beyond_mortal:void_pocket"
           }
         },
@@ -263,6 +335,24 @@
           "modifier": {
             "type": "minecraft:enchant_randomly",
             "options": "beyond_mortal:soulbound"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:sky_step"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "beyond_mortal:magnetism"
           }
         }
       ]

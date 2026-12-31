@@ -7,6 +7,7 @@ mod combat;
 mod config;
 mod crown;
 mod fx;
+mod gear;
 mod gui;
 mod guide;
 mod mining;
@@ -14,7 +15,7 @@ mod search;
 mod soulbound;
 mod util;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
@@ -23,7 +24,7 @@ use mod_api::{
     Flow, HostSide, LevelHost, LevelRandomHost, LivingExperienceDropEvent, LivingJumpEvent, LoopContext,
     LivingDropsEvent, LivingIncomingDamageEvent, PlayerRespawnedEvent, ProjectileImpactEvent,
     Identifier, ProjectileLaunchEvent, AnvilCraftPostEvent, LivingDeathEvent, Registrar, RegistrationContext, ServerHost, ServerTickEvent, ServerTickPhase, Command, MenuClickedEvent, GetEnchantmentLevelEvent,
-    MobCategory, RegisterCommandsEvent, RunModCommandEvent,
+    MobCategory, RegisterCommandsEvent, RunModCommandEvent, ItemFishedEvent, LivingShieldBlockEvent, PlayerFishEvent, PlayerInputEvent,
 };
 
 /// World effects asked by hooks that cannot write, done on the next tick.
@@ -31,6 +32,8 @@ enum Later {
     Heal(u32, f32),
     Shockwave(u32, u32),
     Lightning(u32),
+    /// Blocker, attacker, bulwark level, retaliation level.
+    ShieldBlock(u32, u32, u32, u32),
     /// An effect on an entity, by id.
     Fx(u32, &'static str),
     /// An effect on a player, or at a block they broke.
@@ -46,6 +49,14 @@ struct State {
     blink_ready: HashMap<u128, u64>,
     later: Vec<Later>,
     loaded: bool,
+    /// Maelstrom by player entity: level and the tick it was last in hand. Horizon tells of
+    /// no launch for a thrown trident, so the level is remembered from just before.
+    maelstrom: HashMap<u32, (u32, u64)>,
+    /// Players whose jump key is down, and those who used their mid-air jump.
+    jump_held: HashSet<u128>,
+    jumped: HashSet<u128>,
+    /// The tick each airborne player left the ground.
+    airborne: HashMap<u128, u64>,
     /// Open settings menus by player.
     menus: HashMap<u128, admin::Open>,
     smelting: mining::Smelting,
@@ -82,6 +93,23 @@ impl Mod {
             let id = player.entity().id();
             armor.note(host, player, id as i32);
             worn(host, player, tick);
+            gear::tick(host, player, tick);
+            let storm = gear::in_hands(host, player, "trident", "maelstrom");
+            if storm > 0 {
+                self.state()
+                    .maelstrom
+                    .insert(player.entity().id(), (storm, tick));
+            }
+            {
+                let grounded = player.entity().on_ground(host) == Some(true);
+                let mut state = self.state();
+                if grounded {
+                    state.jumped.remove(&player.uuid());
+                    state.airborne.remove(&player.uuid());
+                } else {
+                    state.airborne.entry(player.uuid()).or_insert(tick);
+                }
+            }
             if tick.is_multiple_of(100) {
                 awards::check(host, player);
             }
@@ -100,7 +128,10 @@ impl Mod {
                 }
             }
         }
-        self.state().armor = armor;
+        let mut state = self.state();
+        state.armor = armor;
+        // A thrown trident lands well within ten seconds.
+        state.maelstrom.retain(|_, (_, seen)| tick.saturating_sub(*seen) < 200);
     }
 
     fn run_later(&self, host: &mut dyn ServerHost) {
@@ -117,6 +148,9 @@ impl Mod {
                 }
                 Later::Shockwave(id, level) => shockwave(host, id, level),
                 Later::Fx(id, name) => fx::on(host, id, name),
+                Later::ShieldBlock(blocker, attacker, bulwark, retaliation) => {
+                    gear::shield_block(host, blocker, attacker, bulwark, retaliation);
+                }
                 Later::Lightning(id) => {
                     let Some(victim) = host.entity(id) else {
                         continue;
@@ -180,6 +214,15 @@ fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
     }
     if tick.is_multiple_of(10) {
         awards::battle_axe(host, player);
+        let haste = util::held_level(host, player, "haste");
+        if haste > 0
+            && let Some(key) = host.effect_key("minecraft:haste")
+            && let Some(living) = host.living(me)
+        {
+            // Short, so it ends soon after the tool is put away.
+            let amplifier = haste.min(3) as i32 - 1;
+            living.add_effect(host, &ActiveEffect::new(key, 25, amplifier, false, false, true));
+        }
         if util::worn_level(host, player, EquipmentSlot::Head, "owl_sight") > 0 {
             hold_effect(host, player, "minecraft:night_vision");
             let dark = me.position(host).zip(me.level(host)).is_some_and(|(p, level)| {
@@ -318,6 +361,12 @@ impl Hooks for Mod {
             let smelting = mining::smelting(host);
             self.state().smelting = smelting;
         }
+        if let Some(player) = host.acting_player()
+            && util::held_level(host, player, "haste") > 0
+            && let Some(level) = player.level(host)
+        {
+            fx::particles(host, level, event.pos.map(|c| f64::from(c) + 0.5), "haste");
+        }
         let flow = match host.acting_player() {
             Some(player) => mining::break_block(host, player, event),
             None => Flow::Continue,
@@ -358,7 +407,98 @@ impl Hooks for Mod {
                 state.later.push(Later::Lightning(victim));
             }
         }
+        if let Some(player) = host.acting_player() {
+            let quake = gear::in_hands(host, player, "mace", "quake");
+            if quake > 0
+                && player.entity().fall_distance(host).is_some_and(|d| d > 1.5)
+                && let Ok(victim) = u32::try_from(event.entity)
+            {
+                gear::quake(host, player, victim, quake);
+            }
+        }
         Flow::Continue
+    }
+
+    fn living_shield_block(&self, _: &mut dyn LevelRandomHost, event: &mut LivingShieldBlockEvent<'_>) {
+        if !event.original_blocked {
+            return;
+        }
+        let mut state = self.state();
+        if let Some(&(bulwark, retaliation)) = state.armor.shields.get(&event.entity)
+            && let (Ok(blocker), Ok(attacker)) =
+                (u32::try_from(event.entity), u32::try_from(event.source.direct))
+        {
+            state.later.push(Later::ShieldBlock(blocker, attacker, bulwark, retaliation));
+        }
+    }
+
+    fn player_fish(&self, host: &mut dyn ServerHost, event: &mut PlayerFishEvent<'_>) -> Flow {
+        // 3 is reeling an empty line, 4 reeling a hooked creature or item.
+        if (event.state == 3 || event.state == 4)
+            && let Some(player) = host.player(event.player)
+        {
+            gear::grapple(host, player);
+        }
+        Flow::Continue
+    }
+
+    fn item_fished(&self, host: &mut dyn ServerHost, event: &mut ItemFishedEvent<'_>) -> Flow {
+        let Some(player) = host.player(event.player) else {
+            return Flow::Continue;
+        };
+        let level = gear::in_hands(host, player, "fishing_rod", "anglers_fortune");
+        let chance = config::get("anglers_fortune", "chance") as f32 / 100.0 * level as f32;
+        if level > 0
+            && self.state().roll() < chance
+            && let Some(extra) = event.drops.first().cloned()
+        {
+            event.drops.push(extra);
+            fx::on(host, player.entity().id(), "anglers_fortune");
+        }
+        Flow::Continue
+    }
+
+    fn player_input(&self, host: &mut dyn ServerHost, event: &mut PlayerInputEvent<'_>) {
+        // Bit 16 is the jump key; only a fresh press in mid-air counts.
+        const JUMP: i32 = 16;
+        let pressed = event.flags & JUMP != 0;
+        let fresh = {
+            let mut state = self.state();
+            if pressed {
+                state.jump_held.insert(event.player)
+            } else {
+                state.jump_held.remove(&event.player);
+                false
+            }
+        };
+        if !fresh {
+            return;
+        }
+        let Some(player) = host.player(event.player) else {
+            return;
+        };
+        let me = player.entity();
+        // Airborne for a moment: the press that starts a jump can arrive after the player
+        // has already left the ground.
+        let in_air = {
+            let state = self.state();
+            state
+                .airborne
+                .get(&event.player)
+                .is_some_and(|since| state.tick.saturating_sub(*since) >= 3)
+        };
+        if !in_air
+            || me.on_ground(host) != Some(false)
+            || me.is_in_water(host) == Some(true)
+            || util::worn_level(host, player, EquipmentSlot::Feet, "sky_step") == 0
+            || !self.state().jumped.insert(event.player)
+        {
+            return;
+        }
+        let v = me.velocity(host).unwrap_or_default();
+        // A push, not a set velocity: the player's client owns their movement.
+        me.push(host, [0.0, 0.55 - v[1], 0.0]);
+        fx::on(host, me.id(), "sky_step");
     }
 
     fn living_incoming_damage(
@@ -491,7 +631,8 @@ impl Hooks for Mod {
     }
 
     fn hears_projectile_impacts(&self, _: &dyn mod_api::Host, event: &mut mod_api::HearsProjectileImpactsEvent) {
-        if !self.state().arrows.is_empty() {
+        let state = self.state();
+        if !state.arrows.is_empty() || !state.maelstrom.is_empty() {
             event.hears = true;
         }
     }
@@ -501,6 +642,14 @@ impl Hooks for Mod {
         host: &mut dyn ServerHost,
         event: &mut ProjectileImpactEvent<'_>,
     ) -> Flow {
+        if event.kind == "minecraft:trident" && event.entity.is_some() {
+            let level = self.state().maelstrom.get(&event.owner).map(|m| m.0);
+            if let Some(level) = level
+                && let Some(player) = host.entity(event.owner).and_then(|e| host.living(e)?.player(host))
+            {
+                gear::maelstrom(host, player, event.at, level);
+            }
+        }
         let Some(shot) = self.state().arrows.get(&event.projectile).copied() else {
             return Flow::Continue;
         };

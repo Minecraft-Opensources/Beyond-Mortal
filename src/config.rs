@@ -37,16 +37,18 @@ const fn page(
 }
 
 #[cfg(test)]
-pub const CATEGORIES: [(&str, &str); 6] = [
+pub const CATEGORIES: [(&str, &str); 7] = [
     ("mining", "Mining and tools"),
     ("combat", "Sword and axe"),
     ("bow", "Bow and crossbow"),
     ("armor", "Armor and special"),
+    ("gear", "Trident, rod, shield and mace"),
     ("core", "Limit Breaker cores"),
     ("general", "General"),
 ];
 
 pub const PAGES: &[Page] = &[
+    page("haste", "Haste", "mining", 3, &[]),
     page("motherlode", "Motherlode", "mining", 1, &[field("limit", "Most ores", 64, 2, 256)]),
     page("lumberjacks_wrath", "Lumberjack's Wrath", "mining", 1, &[
         field("limit", "Most logs", 128, 2, 512),
@@ -89,6 +91,15 @@ pub const PAGES: &[Page] = &[
     ]),
     page("comet_wings", "Comet Wings", "armor", 3, &[]),
     page("soulbound", "Soulbound", "armor", 1, &[]),
+    page("maelstrom", "Maelstrom", "gear", 3, &[field("radius", "Base pull radius", 4, 1, 10)]),
+    page("tidal_rush", "Tidal Rush", "gear", 3, &[]),
+    page("grapple", "Grapple", "gear", 1, &[]),
+    page("anglers_fortune", "Angler's Fortune", "gear", 3, &[field("chance", "Extra catch % per level", 15, 1, 33)]),
+    page("bulwark", "Bulwark", "gear", 2, &[]),
+    page("retaliation", "Retaliation", "gear", 3, &[field("damage", "Damage per level", 1, 1, 10)]),
+    page("quake", "Quake", "gear", 3, &[]),
+    page("sky_step", "Sky Step", "armor", 1, &[]),
+    page("magnetism", "Magnetism", "armor", 3, &[field("radius", "Base radius", 3, 1, 10)]),
     page("ascension", "Ascension Core", "core", 0, &[
         field("max", "Highest level it can reach", 10, 2, 20),
         field("cost", "Anvil level cost", 30, 1, 39),

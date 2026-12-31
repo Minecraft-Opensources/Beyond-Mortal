@@ -57,12 +57,12 @@ Issues and pull requests are welcome. Say which Horizon build you used and what 
 
 ## Releasing
 
-GitHub Actions ([build.yml](../.github/workflows/build.yml)) tests and builds every push and pull request, and keeps the `.hmod` as a workflow artifact.
+GitHub Actions ([build.yml](../.github/workflows/build.yml)) tests and builds every pull request and every push to `main`.
 
-To publish a release:
+Merging to `main` releases automatically when the version has no tag yet:
 
-1. Set `version` in `horizon-mod.toml` and `Cargo.toml`, build once so `Cargo.lock` follows, and commit.
+1. On a branch, set `version` in `horizon-mod.toml` and `Cargo.toml`, and build once so `Cargo.lock` follows.
 2. Update `docs/release-notes.md`, including the tag in its image links.
-3. Tag that commit and push the tag: `git tag v1.0.0 && git push origin v1.0.0`.
+3. Open a pull request and merge it.
 
-The workflow checks that the tag matches the version, then attaches `beyond_mortal.hmod`, its SHA-256 and the screenshots to a GitHub release. Versions starting with `0.` are marked as pre-releases.
+The pipeline then tags `v<version>` and publishes the release with `beyond_mortal.hmod`, its SHA-256 and the screenshots. Versions starting with `0.` are marked as pre-releases. A merge that keeps the version only builds.

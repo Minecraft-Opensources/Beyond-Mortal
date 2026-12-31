@@ -119,7 +119,7 @@ def give(item, ench=None, level=1, slot="weapon.mainhand", extra=""):
 
 
 def brk(x, y, z):
-    ctl("look-at-block", x, y, z, "north")
+    ctl("look-at", "block", x, y, z, "north")
     wait(2)
     r = ctl("break", x, y, z)
     wait(6)
@@ -143,7 +143,7 @@ def hit(kind):
     if not target:
         return False
     wait(25)  # let the attack cooldown recharge
-    ctl("look-at-entity", target[0]["id"])
+    ctl("look-at", "entity", target[0]["id"])
     wait(2)
     ctl("attack", target[0]["id"])
     wait(3)
@@ -345,7 +345,7 @@ ALL = ["winters_bite", "serpents_kiss", "skyfall", "titans_heart", "moon_leap", 
        "owl_sight", "motherlode", "lumberjacks_wrath", "earthshaker", "dragons_breath_forge", "void_pocket",
        "reapers_sweep", "bloodthirst", "final_verdict", "headhunter", "cornered_beast", "starburst",
        "seekers_eye", "blink_shot", "deadeye", "phantom_step", "meteor_crash", "comet_wings", "soulbound",
-       "sages_insight", "arrow_storm", "skyhook"]
+       "sages_insight", "arrow_storm", "skyhook", "haste", "maelstrom", "tidal_rush", "grapple", "anglers_fortune", "bulwark", "retaliation", "quake", "sky_step", "magnetism"]
 
 
 def beyond_mortal():
@@ -371,7 +371,7 @@ def beyond_mortal():
     wait(230)
     again = count("netherite_helmet")
     ok = later and not early and crowns == 1 and again == 1
-    return ok, f"with 32 of 33={early}, with all 33={later}, crowns {crowns} then {again}"
+    return ok, f"with all but one={early}, with all={later}, crowns {crowns} then {again}"
 
 
 def books_from(table, rolls=60):
@@ -720,9 +720,15 @@ def anvil(left, right):
     cmd(f"item replace entity @s hotbar.1 with {right}")
     ctl("select", 9)
     wait(3)
-    ctl("look-at-block", 0, Y, 2, "north")
-    ctl("use-item")
     wait(10)
+    ctl("key", "e", "tap") if state().get("screen") == "inventory" else None
+    ctl("look-at", "block", 0, Y, 2, "north")
+    wait(5)
+    ctl("use-item")
+    for _ in range(20):
+        wait(5)
+        if state().get("screen") not in ("playing", None):
+            break
     # click-at takes screen points: pick each stack up and put it in its input.
     for point in ((159, 187), (209, 92), (141, 187), (160, 92)):
         ctl("click-at", *point)

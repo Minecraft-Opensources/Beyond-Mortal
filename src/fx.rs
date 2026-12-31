@@ -6,7 +6,7 @@ use crate::config;
 use mod_api::{LevelRef, ParticleKey, ParticleOptions, Registrar, ServerHost, SoundSource};
 
 /// (enchantment, particle, count, sound, pitch)
-const TABLE: [(&str, &str, i32, &str, f32); 37] = [
+const TABLE: [(&str, &str, i32, &str, f32); 47] = [
     ("winters_bite", "snowflake", 25, "block.glass.break", 1.0),
     ("serpents_kiss", "item_slime", 20, "entity.spider.ambient", 1.0),
     ("skyfall", "electric_spark", 40, "item.trident.thunder", 1.0),
@@ -17,6 +17,16 @@ const TABLE: [(&str, &str, i32, &str, f32); 37] = [
     ("tidecaller", "nautilus", 6, "", 1.0),
     ("owl_sight", "glow", 4, "", 1.0),
     ("owl_eyes", "dust", 1, "", 1.0),
+    ("haste", "wax_off", 3, "", 1.0),
+    ("maelstrom", "bubble_pop", 40, "item.trident.riptide_1", 1.0),
+    ("tidal_rush", "nautilus", 4, "", 1.0),
+    ("grapple", "crit", 10, "entity.fishing_bobber.retrieve", 0.6),
+    ("anglers_fortune", "happy_villager", 15, "entity.player.levelup", 1.5),
+    ("bulwark", "poof", 12, "item.shield.block", 0.8),
+    ("retaliation", "damage_indicator", 8, "enchant.thorns.hit", 1.0),
+    ("quake", "large_smoke", 40, "item.mace.smash_ground_heavy", 1.0),
+    ("sky_step", "cloud", 15, "entity.breeze.jump", 1.2),
+    ("magnetism", "enchant", 4, "", 1.0),
     ("crown", "dust", 1, "", 1.0),
     ("crown_flame", "small_flame", 1, "", 1.0),
     ("crown_shine", "wax_on", 1, "", 1.0),
