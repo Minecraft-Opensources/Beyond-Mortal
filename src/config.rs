@@ -36,6 +36,7 @@ const fn page(
     Page { id, title, category, levels, fields }
 }
 
+#[cfg(test)]
 pub const CATEGORIES: [(&str, &str); 6] = [
     ("mining", "Mining and tools"),
     ("combat", "Sword and axe"),

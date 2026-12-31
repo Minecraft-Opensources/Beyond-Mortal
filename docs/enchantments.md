@@ -64,6 +64,14 @@ Meteor Crash reaches 2 blocks plus 1 per level and deals 2 damage per level. By 
 | Comet Wings | `comet_wings` | III | Elytra | Speed boost while gliding | Flames |
 | Soulbound | `soulbound` | I | Anything that can vanish | Kept on death | Totem sparks on respawn |
 
+## Where books are common
+
+Chest books are weighted by dimension: an enchantment is ten times as likely in its own dimension's table as in the others. Two books of the same level combine in an anvil into the next level, up to the maximum.
+
+| Overworld | Nether | End |
+|---|---|---|
+| Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep, Sage's Insight, Tidecaller, Windrunner, Moon Leap, Winter's Bite, Bloodthirst, Arrow Storm, Deadeye | Dragon's Breath Forge, Serpent's Kiss, Final Verdict, Headhunter, Cornered Beast, Starburst, Titan's Heart, Meteor Crash | Void Pocket, Skyfall, Seeker's Eye, Blink Shot, Skyhook, Owl Sight, Phantom Step, Comet Wings, Soulbound |
+
 ## Limit Breaker cores
 
 Each is a marked Echo Shard. In a crafting table, put the centre item in the middle, four of the corner item in the corners and four of the edge item on the sides:

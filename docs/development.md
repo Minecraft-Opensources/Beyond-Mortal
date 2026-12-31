@@ -38,7 +38,7 @@ The package is `target/horizon-mod/beyond_mortal.hmod`.
 
 On Horizon `nightly-2026-12-30-66610a2`: unit tests (`cargo test`), and `tools/ingame_test.py`, which plays one scenario for each enchantment, core, achievement rule and tree type in a running game. Details per feature are in the [release notes](release-notes.md).
 
-**Not tested:** enchanting table, villager and loot sources; crafting the cores; combining books after Paradox; the Boundless cost cap; crossbows; unmodded and Fabric clients; several players at once; each menu setting; Soulbound across a restart.
+**Not tested:** enchanting table, librarian, fishing and natural-structure sources; crafting the cores; combining books after Paradox; the Boundless cost cap; crossbows; unmodded and Fabric clients; several players at once; each menu setting; Soulbound across a restart.
 
 The server logs `Couldn't load tag ... missing following references` while starting. The tags are correct once it is running.
 

@@ -10,7 +10,13 @@ Built for Horizon `nightly-2026-12-30` (`66610a2`).
 
 ## In-game guide
 
-Every player can type `/bm` to see each enchantment, what it goes on and how to get it, the core recipes as a crafting grid, the achievements and the crown. Operators also get the server settings there. Tested: opening it as an ordinary player and as an operator, an enchantment's details and a core recipe.
+`/bm` shows every enchantment and Core on one screen, as enchanted books. Hover one to read what it does, what it goes on and how to get it; click a Core for its recipe. Operators get **Current settings**, the same layout with each value shown: left-click turns an enchantment on or off, right-click opens its settings with -10, -1, +1, +10 and Previous / Next.
+
+## Getting the enchantments
+
+Enchanting table, librarians, fishing, random loot, and structure chests in all three dimensions (12% Overworld, 20% Nether, 35% in End cities and other rare chests). Each dimension has its own common books; they are ten times rarer in the other two. Two books of the same level combine into the next.
+
+Tested by rolling the chest tables: dungeon, bastion, fortress and End city chests all gave books, and two level I books made level II. Not tested: natural structures, the enchanting table, librarians and fishing.
 
 ## Mining and tools
 
@@ -89,7 +95,7 @@ Operators use the **Server settings** button in `/bm` to turn any enchantment or
 
 ## Not tested
 
-- Getting the enchantments from the enchanting table, villagers or loot
+- Getting enchantments from the enchanting table, librarians, fishing or natural structures
 - Crossbows, and joining with an unmodded or Fabric client
 - Several players at once
 - Each setting in the menu
@@ -114,6 +120,7 @@ Horizon may log `Couldn't load tag ... missing following references` while start
 ![Guide menu](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide.png)
 ![Enchantment details](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide_list.png)
 ![Core recipe](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide_recipe.png)
+![Operator settings](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/settings.png)
 
 **Mortal's Crown, standing and running**
 

@@ -1,6 +1,6 @@
 //! The chest-style settings menu: what each screen shows and what a click means.
 //! Vanilla containers, so players need no client mod. No game calls, so it is unit tested.
-use crate::config::{self, CATEGORIES, Field, PAGES, Page};
+use crate::config::{self, Field, PAGES, Page};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
@@ -93,49 +93,72 @@ pub fn button(slot: usize, icon: &'static str, name: impl Into<String>, color: &
     }
 }
 
-fn main_view() -> View {
-    let slots = [10, 11, 12, 13, 14, 16];
-    let mut buttons: Vec<Button> = CATEGORIES
+/// Where each enchantment and core sits: one row per kind, so all are on one screen.
+pub fn layout() -> Vec<(usize, &'static Page)> {
+    ["mining", "combat", "bow", "armor", "core"]
         .iter()
-        .zip(slots)
-        .map(|((id, title), slot)| {
-            let (icon, text) = about(id);
-            let mut b = button(slot, icon, *title, "gold", Action::Open(id));
-            b.lore = vec![text.into(), "Click to open".into()];
-            b
+        .enumerate()
+        .flat_map(|(row, category)| {
+            PAGES
+                .iter()
+                .filter(move |p| p.category == *category)
+                .enumerate()
+                .map(move |(i, p)| (row * 9 + i, p))
         })
-        .collect();
-    buttons.push(button(22, "barrier", "Close", "red", Action::Close));
-    View { rows: 3, title: "Beyond Mortal".into(), buttons }
+        .collect()
 }
 
-fn category_view(id: &'static str, title: &str) -> View {
-    let mut buttons: Vec<Button> = PAGES
-        .iter()
-        .filter(|p| p.category == id)
-        .enumerate()
-        .map(|(i, p)| {
+/// Enchantments show as their book, cores as their own item; switched off ones are plain.
+pub fn icon_for(page: &'static Page, on: bool) -> &'static str {
+    match (page.levels > 0, on) {
+        (true, true) => "enchanted_book",
+        (true, false) => "book",
+        (false, true) => about(page.id).0,
+        (false, false) => "gray_dye",
+    }
+}
+
+/// The current settings of a page, one line each.
+fn current(page: &'static Page) -> Vec<String> {
+    settings(page)
+        .into_iter()
+        .map(|(key, label, min, max)| {
+            let value = config::get(page.id, key);
+            if (min, max) == (0, 1) {
+                format!("{label}: {}", if value != 0 { "yes" } else { "no" })
+            } else {
+                format!("{label}: {value}")
+            }
+        })
+        .collect()
+}
+
+/// Every setting at a glance.
+fn overview() -> View {
+    let mut buttons: Vec<Button> = layout()
+        .into_iter()
+        .map(|(slot, p)| {
             let on = config::enabled(p.id);
-            let (icon, text) = about(p.id);
-            // Two rows of seven, inside a one-slot border.
-            let slot = 10 + i % 7 + 9 * (i / 7);
-            let icon = if on { icon } else { "gray_dye" };
-            let mut b = button(slot, icon, p.title, if on { "green" } else { "gray" }, Action::Nothing);
+            let mark = if on { "\u{2714}" } else { "\u{2718}" };
+            let name = format!("{mark} {}", p.title);
+            let mut b = button(slot, icon_for(p, on), name, if on { "green" } else { "red" }, Action::Nothing);
             b.glint = on;
-            b.lore = vec![
-                text.into(),
-                if on { "Status: ON".into() } else { "Status: OFF".into() },
-                "Left-click: turn on or off".into(),
-                "Right-click: settings".into(),
-            ];
+            b.lore = current(p);
+            b.lore.push("Left-click: turn on or off".into());
+            b.lore.push("Right-click: change".into());
             b.left = Action::Toggle(p.id);
             b.right = Action::Open(p.id);
             b
         })
         .collect();
-    buttons.push(button(27, "arrow", "Back", "yellow", Action::Open("main")));
-    buttons.push(button(35, "barrier", "Close", "red", Action::Close));
-    View { rows: 4, title: title.into(), buttons }
+    if let Some(general) = config::find("general") {
+        let mut b = button(49, "comparator", general.title, "aqua", Action::Open("general"));
+        b.lore = current(general);
+        buttons.push(b);
+    }
+    buttons.push(button(45, "arrow", "Back to the guide", "yellow", Action::Open("guide")));
+    buttons.push(button(53, "barrier", "Close", "red", Action::Close));
+    View { rows: 6, title: "Current settings".into(), buttons }
 }
 
 /// The rows of a settings page: the switch, the level cap, then the page's own numbers.
@@ -168,37 +191,49 @@ fn page_view(page: &'static Page) -> View {
             buttons.push(b);
             continue;
         }
-        let step = |slot, icon, name: &str, color, by| {
-            let mut b = button(slot, icon, name, color, Action::Step { page: page.id, key, by });
-            b.right = Action::Step { page: page.id, key, by: by * 10 };
-            b.lore = vec!["Right-click: by 10".into()];
-            b
+        let step = |slot, icon, by: i32| {
+            let color = if by < 0 { "red" } else { "green" };
+            button(slot, icon, format!("{by:+}"), color, Action::Step { page: page.id, key, by })
         };
-        buttons.push(step(at + 2, "red_concrete", "-1", "red", -1));
+        // Steps of ten only where the range is wide enough to want them.
+        if max - min >= 20 {
+            buttons.push(step(at + 1, "red_concrete", -10));
+            buttons.push(step(at + 7, "lime_concrete", 10));
+        }
+        buttons.push(step(at + 2, "red_stained_glass_pane", -1));
         let mut shown = button(at + 4, "paper", format!("{label}: {value}"), "aqua", Action::Nothing);
         shown.lore = vec![format!("From {min} to {max}")];
-        shown.count = value.clamp(1, 9999);
+        shown.count = value.clamp(1, 99);
         buttons.push(shown);
-        buttons.push(step(at + 6, "lime_concrete", "+1", "green", 1));
+        buttons.push(step(at + 6, "lime_stained_glass_pane", 1));
     }
     let bar = 9 * rows.len().max(1);
-    let back = if page.id == "general" { "main" } else { page.category };
     let (icon, text) = about(page.id);
+    let icon = if page.levels > 0 { icon_for(page, config::enabled(page.id)) } else { icon };
     let mut head = button(bar + 4, icon, page.title, "gold", Action::Nothing);
     head.lore = vec![text.into(), "Changes save at once".into()];
-    buttons.push(button(bar, "arrow", "Back", "yellow", Action::Open(back)));
+    buttons.push(button(bar, "arrow", "Back", "yellow", Action::Open("main")));
     buttons.push(head);
+    // Walk through the settings without going back to the list.
+    let order = layout();
+    if let Some(i) = order.iter().position(|(_, p)| p.id == page.id) {
+        let previous = order[(i + order.len() - 1) % order.len()].1;
+        let next = order[(i + 1) % order.len()].1;
+        let mut b = button(bar + 3, "spectral_arrow", "Previous", "yellow", Action::Open(previous.id));
+        b.lore = vec![previous.title.into()];
+        buttons.push(b);
+        let mut b = button(bar + 5, "spectral_arrow", "Next", "yellow", Action::Open(next.id));
+        b.lore = vec![next.title.into()];
+        buttons.push(b);
+    }
     buttons.push(button(bar + 6, "water_bucket", "Restore defaults", "aqua", Action::Reset(page.id)));
     buttons.push(button(bar + 8, "barrier", "Close", "red", Action::Close));
     View { rows: rows.len() as u8 + 1, title: page.title.into(), buttons }
 }
 
-/// The screen for "main", a category or a page.
+/// The screen for one page, or the overview.
 pub fn view(name: &str) -> View {
-    if let Some((id, title)) = CATEGORIES.iter().find(|c| c.0 == name && c.0 != "general") {
-        return category_view(id, title);
-    }
-    config::find(name).map_or_else(main_view, page_view)
+    config::find(name).map_or_else(overview, page_view)
 }
 
 fn quote(text: &str) -> String {
@@ -225,6 +260,7 @@ pub fn item(b: &Button) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::CATEGORIES;
     use std::collections::HashSet;
 
     fn names() -> Vec<&'static str> {

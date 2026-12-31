@@ -247,4 +247,50 @@ advancement("battle_axe", "Battle Axe", "Put several combat enchantments on an a
 advancement("beyond_mortal", "Beyond Mortal", "Earn every other Beyond Mortal achievement", "minecraft:nether_star",
             {"all": {"trigger": "minecraft:impossible"}}, frame="challenge", any_of=False)
 
+# Books in structure chests of all three dimensions. A loot modifier adds to vanilla's
+# table without replacing it, and gives our books their own chance beside vanilla's.
+save(f"{NS}/tags/enchantment/all.json", {"values": keys})
+# Where each book is common. It can still turn up in the other two, ten times more rarely.
+HOMES = {
+    "overworld": ["motherlode", "lumberjacks_wrath", "earthshaker", "reapers_sweep", "sages_insight",
+                  "tidecaller", "windrunner", "moon_leap", "winters_bite", "bloodthirst", "arrow_storm",
+                  "deadeye"],
+    "nether": ["dragons_breath_forge", "serpents_kiss", "final_verdict", "headhunter", "cornered_beast",
+               "starburst", "titans_heart", "meteor_crash"],
+    "end": ["void_pocket", "skyfall", "seekers_eye", "blink_shot", "skyhook", "owl_sight", "phantom_step",
+            "comet_wings", "soulbound"],
+}
+assert sorted(sum(HOMES.values(), [])) == sorted(k.split(":")[1] for k in keys)
+for dimension in HOMES:
+    entries = [{
+        "type": "minecraft:item", "weight": 10 if key in HOMES[dimension] else 1, "name": "minecraft:book",
+        "modifier": {"type": "minecraft:enchant_randomly", "options": f"{NS}:{key}"},
+    } for names in HOMES.values() for key in names]
+    save(f"{NS}/loot_table/chest_book_{dimension}.json",
+         {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": entries}]})
+
+# (dimension, chance of a book) -> chests
+CHESTS = {
+    ("overworld", 0.12): ["simple_dungeon", "abandoned_mineshaft", "desert_pyramid", "jungle_temple",
+                          "pillager_outpost", "igloo_chest", "shipwreck_treasure", "buried_treasure",
+                          "underwater_ruin_big", "stronghold_corridor", "stronghold_crossing",
+                          "trial_chambers/corridor"],
+    ("overworld", 0.35): ["ancient_city", "woodland_mansion", "stronghold_library",
+                          "trial_chambers/reward_rare"],
+    ("nether", 0.20): ["nether_bridge", "bastion_bridge", "bastion_hoglin_stable", "bastion_other",
+                       "ruined_portal"],
+    ("nether", 0.35): ["bastion_treasure"],
+    ("end", 0.35): ["end_city_treasure"],
+}
+for (dimension, chance), chests in CHESTS.items():
+    for chest in chests:
+        save(f"{NS}/loot_modifiers/{chest.replace('/', '_')}.json", {
+            "type": "neoforge:add_table",
+            "condition": {"type": "minecraft:all_of", "terms": [
+                {"type": "neoforge:loot_table_id", "loot_table_id": f"minecraft:chests/{chest}"},
+                {"type": "minecraft:random_chance", "chance": chance},
+            ]},
+            "table": f"{NS}:chest_book_{dimension}",
+        })
+
 print(len(keys), "enchantments written")

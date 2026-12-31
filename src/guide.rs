@@ -1,19 +1,11 @@
 //! The player guide: what each enchantment does, what it goes on and how to get it, the
 //! core recipes and the achievements. Open to everyone. No game calls, so it is unit tested.
-use crate::config::{self, CATEGORIES, PAGES, Page};
-use crate::gui::{Action, Button, View, about, button};
+use crate::config::{self, Page};
+use crate::gui::{Action, Button, View, about, button, icon_for, layout};
 
 pub const MAIN: &str = "guide";
 const GET: &str = "guide:get";
 const AWARDS: &str = "guide:awards";
-
-/// (screen, category)
-const LISTS: [(&str, &str); 4] = [
-    ("guide:mining", "mining"),
-    ("guide:combat", "combat"),
-    ("guide:bow", "bow"),
-    ("guide:armor", "armor"),
-];
 
 /// (screen, core, centre, corners, edges), matching the recipes in data/.
 const RECIPES: [(&str, &str, &str, &str, &str); 3] = [
@@ -21,7 +13,6 @@ const RECIPES: [(&str, &str, &str, &str, &str); 3] = [
     ("guide:paradox", "paradox", "ender_eye", "amethyst_block", "echo_shard"),
     ("guide:boundless", "boundless", "anvil", "diamond_block", "emerald_block"),
 ];
-const CORE_LIST: &str = "guide:cores";
 
 /// What an enchantment goes on, and the items the enchanting table offers it to.
 fn goes_on(id: &str) -> (&'static str, &'static str) {
@@ -45,6 +36,18 @@ fn goes_on(id: &str) -> (&'static str, &'static str) {
         "comet_wings" => ("Elytra", ""),
         "soulbound" => ("Almost anything", ""),
         _ => ("", ""),
+    }
+}
+
+/// Where an enchantment's book is common in chests, matching tools/gen_data.py.
+fn home(id: &str) -> &'static str {
+    match id {
+        "motherlode" | "lumberjacks_wrath" | "earthshaker" | "reapers_sweep" | "sages_insight"
+        | "tidecaller" | "windrunner" | "moon_leap" | "winters_bite" | "bloodthirst"
+        | "arrow_storm" | "deadeye" => "Overworld",
+        "dragons_breath_forge" | "serpents_kiss" | "final_verdict" | "headhunter"
+        | "cornered_beast" | "starburst" | "titans_heart" | "meteor_crash" => "Nether",
+        _ => "End",
     }
 }
 
@@ -82,23 +85,26 @@ fn numeral(level: i32) -> &'static str {
 
 fn entry(slot: usize, page: &'static Page) -> Button {
     let on = config::enabled(page.id);
-    let (icon, text) = about(page.id);
+    let (_, text) = about(page.id);
     let (fits, table) = goes_on(page.id);
     let max = if page.levels > 1 { config::get(page.id, "max_level") } else { 1 };
-    let mut b = button(slot, icon, page.title, if on { "gold" } else { "gray" }, Action::Nothing);
+    let mut b = button(slot, icon_for(page, on), page.title, if on { "gold" } else { "gray" }, Action::Nothing);
     b.glint = on;
     b.lore.push(text.into());
     b.lore.extend(detail(page.id));
     b.lore.push(format!("Goes on: {fits}"));
     b.lore.push(format!("Highest level: {}", numeral(max)));
     if table.is_empty() {
-        b.lore.push("Get: enchanted book (villager, loot) + anvil".into());
+        b.lore.push("Get: enchanted book + anvil".into());
+        b.lore.push("Books: librarians, structure chests".into());
+        b.lore.push("Two equal books make the next level".into());
     } else {
         b.lore.push(format!("Enchanting table: {table}"));
-        b.lore.push("Also: librarians, loot chests, anvil".into());
+        b.lore.push("Also: librarians, structure chests,".into());
+        b.lore.push("fishing, anvil".into());
     }
+    b.lore.push(format!("Chest books: common in the {}", home(page.id)));
     if !on {
-        b.icon = "gray_dye";
         b.lore.push("Turned off on this server".into());
     }
     b
@@ -117,59 +123,35 @@ fn link(slot: usize, icon: &'static str, name: &str, text: &str, to: &'static st
 }
 
 /// Back and close along the bottom row.
-fn with_footer(mut buttons: Vec<Button>, rows: u8, title: &str, back: &'static str) -> View {
+fn with_footer(mut buttons: Vec<Button>, rows: u8, title: &str) -> View {
     let bar = 9 * usize::from(rows - 1);
-    buttons.push(button(bar, "arrow", "Back", "yellow", Action::Open(back)));
+    buttons.push(button(bar, "arrow", "Back", "yellow", Action::Open(MAIN)));
     buttons.push(button(bar + 8, "barrier", "Close", "red", Action::Close));
     View { rows, title: title.into(), buttons }
 }
 
+/// Every enchantment and core on one screen.
 fn main_view(operator: bool) -> View {
-    let mut buttons: Vec<Button> = LISTS
-        .iter()
-        .zip([10, 11, 12, 13])
-        .map(|((screen, category), slot)| {
-            let title = CATEGORIES.iter().find(|c| c.0 == *category).map_or("", |c| c.1);
-            let (icon, text) = about(category);
-            link(slot, icon, title, text, screen)
+    let mut buttons: Vec<Button> = layout()
+        .into_iter()
+        .map(|(slot, p)| {
+            if p.category != "core" {
+                return entry(slot, p);
+            }
+            let (icon, text) = about(p.id);
+            link(slot, icon, p.title, text, RECIPES.iter().find(|r| r.1 == p.id).map_or(MAIN, |r| r.0))
         })
         .collect();
-    buttons.push(link(14, "nether_star", "Limit Breaker cores", "Recipes and use", CORE_LIST));
-    buttons.push(link(15, "knowledge_book", "How to get enchantments", "Table, villagers, loot", GET));
-    buttons.push(link(16, "netherite_helmet", "Achievements and crown", "The final reward", AWARDS));
-    buttons.push(button(22, "barrier", "Close", "red", Action::Close));
+    buttons.push(link(45, "knowledge_book", "How to get enchantments", "Table, villagers, loot", GET));
+    buttons.push(link(46, "netherite_helmet", "Achievements and crown", "The final reward", AWARDS));
+    buttons.push(info(49, "oak_sign", "Hover over an item", "yellow", &["to read about it"]));
+    buttons.push(button(53, "barrier", "Close", "red", Action::Close));
     if operator {
-        let mut settings = link(26, "comparator", "Server settings", "Operators only", "main");
+        let mut settings = link(52, "comparator", "Current settings", "Operators only", "main");
         settings.color = "red";
         buttons.push(settings);
     }
-    View { rows: 3, title: "Beyond Mortal guide".into(), buttons }
-}
-
-fn list_view(category: &str) -> View {
-    let buttons: Vec<Button> = PAGES
-        .iter()
-        .filter(|p| p.category == category)
-        .enumerate()
-        .map(|(i, p)| entry(10 + i % 7 + 9 * (i / 7), p))
-        .collect();
-    let title = CATEGORIES.iter().find(|c| c.0 == category).map_or("", |c| c.1);
-    let mut view = with_footer(buttons, 4, title, MAIN);
-    view.buttons.push(info(31, "oak_sign", "Hover over an item", "yellow", &["to read about it"]));
-    view
-}
-
-fn core_list() -> View {
-    let buttons = RECIPES
-        .iter()
-        .zip([11, 13, 15])
-        .map(|((screen, core, ..), slot)| {
-            let (icon, text) = about(core);
-            let title = config::find(core).map_or("", |p| p.title);
-            link(slot, icon, title, text, screen)
-        })
-        .collect();
-    with_footer(buttons, 3, "Limit Breaker cores", MAIN)
+    View { rows: 6, title: "Beyond Mortal guide".into(), buttons }
 }
 
 /// A crafting grid: corners, edges and centre where they go, then the result.
@@ -206,7 +188,7 @@ fn recipe_view(core: &str, centre: &'static str, corner: &'static str, edge: &'s
         result.lore.push("Turned off on this server".into());
     }
     buttons.push(result);
-    with_footer(buttons, 4, title, CORE_LIST)
+    with_footer(buttons, 4, title)
 }
 
 fn words(item: &str) -> String {
@@ -223,11 +205,18 @@ fn get_view() -> View {
             "New enchantments are offered with vanilla ones",
             "15 bookshelves give the best offers",
         ]),
-        info(12, "emerald", "Librarian villagers", "gold", &["Some trade their enchanted books"]),
-        info(14, "chest", "Loot chests", "gold", &["Structure chests can hold the books"]),
+        info(11, "emerald", "Librarian villagers", "gold", &["Some sell their enchanted books"]),
+        info(12, "chest", "Overworld chests", "green", &[
+            "Dungeons, mineshafts, temples, strongholds,",
+            "shipwrecks, trial chambers, mansions and more",
+        ]),
+        info(13, "netherrack", "Nether chests", "red", &["Fortresses, bastions, ruined portals"]),
+        info(14, "end_stone", "End chests", "light_purple", &["End cities have the best odds",
+            "Each dimension has its own common books"]),
+        info(15, "fishing_rod", "Fishing", "aqua", &["A rare treasure catch"]),
         info(16, "anvil", "Anvil", "gold", &["Put an enchanted book on your item"]),
     ];
-    with_footer(buttons, 3, "How to get enchantments", MAIN)
+    with_footer(buttons, 3, "How to get enchantments")
 }
 
 fn awards_view() -> View {
@@ -242,7 +231,7 @@ fn awards_view() -> View {
             "A gold ring and a red cape of light",
         ]),
     ];
-    with_footer(buttons, 3, "Achievements and crown", MAIN)
+    with_footer(buttons, 3, "Achievements and crown")
 }
 
 /// Whether a screen belongs to the guide, which anyone may use.
@@ -251,14 +240,10 @@ pub fn is_guide(screen: &str) -> bool {
 }
 
 pub fn view(screen: &str, operator: bool) -> View {
-    if let Some((_, category)) = LISTS.iter().find(|l| l.0 == screen) {
-        return list_view(category);
-    }
     if let Some((_, core, centre, corner, edge)) = RECIPES.iter().find(|r| r.0 == screen) {
         return recipe_view(core, centre, corner, edge);
     }
     match screen {
-        CORE_LIST => core_list(),
         GET => get_view(),
         AWARDS => awards_view(),
         _ => main_view(operator),
@@ -268,8 +253,7 @@ pub fn view(screen: &str, operator: bool) -> View {
 /// Every guide screen.
 #[cfg(test)]
 pub fn screens() -> Vec<&'static str> {
-    let mut all = vec![MAIN, GET, AWARDS, CORE_LIST];
-    all.extend(LISTS.iter().map(|l| l.0));
+    let mut all = vec![MAIN, GET, AWARDS];
     all.extend(RECIPES.iter().map(|r| r.0));
     all
 }
@@ -277,6 +261,7 @@ pub fn screens() -> Vec<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::PAGES;
 
     #[test]
     fn every_enchantment_is_explained() {
@@ -292,6 +277,34 @@ mod tests {
             let text = std::fs::read_to_string(path).unwrap();
             for (key, item) in [("C", corner), ("E", edge), ("M", centre)] {
                 assert!(text.contains(&format!("\"{key}\": \"minecraft:{item}\"")), "{core} {key}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_first_screen_shows_every_enchantment_and_core() {
+        let names: Vec<String> = view(MAIN, false).buttons.into_iter().map(|b| b.name).collect();
+        for p in PAGES.iter().filter(|p| p.category != "general") {
+            assert!(names.iter().any(|n| n == p.title), "{}", p.id);
+        }
+    }
+
+    #[test]
+    fn book_homes_match_the_chest_tables() {
+        for dimension in ["Overworld", "Nether", "End"] {
+            let path = format!(
+                "{}/data/beyond_mortal/loot_table/chest_book_{}.json",
+                env!("CARGO_MANIFEST_DIR"),
+                dimension.to_lowercase()
+            );
+            let text = std::fs::read_to_string(path).unwrap();
+            let common: Vec<&str> = text
+                .split("\"minecraft:item\"")
+                .filter(|entry| entry.contains("\"weight\": 10"))
+                .collect();
+            for p in PAGES.iter().filter(|p| p.levels > 0) {
+                let listed = common.iter().any(|e| e.contains(&format!(":{}\"", p.id)));
+                assert_eq!(listed, home(p.id) == dimension, "{} {dimension}", p.id);
             }
         }
     }

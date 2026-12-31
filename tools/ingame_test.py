@@ -361,6 +361,49 @@ def beyond_mortal():
     return ok, f"with 32 of 33={early}, with all 33={later}, crowns {crowns} then {again}"
 
 
+def books_from(table, rolls=60):
+    """Rolls a chest table many times and counts mod books among the drops."""
+    reset("creative")
+    for _ in range(rolls):
+        cmd(f"loot spawn 0.5 {Y} 8.5 loot minecraft:chests/{table}")
+    wait(10)
+    text = ask('execute if entity @e[type=minecraft:item,distance=..40,nbt={Item:{components:{"minecraft:stored_enchantments":{}}}}]')
+    total = 0
+    for name in ALL:
+        found = re.search(r"Count: (\d+)", ask(
+            f'execute if entity @e[type=minecraft:item,distance=..40,nbt={{Item:{{components:{{"minecraft:stored_enchantments":{{"beyond_mortal:{name}":1}}}}}}}}]'))
+        total += int(found.group(1)) if found else 0
+        found = None
+    any_level = re.search(r"Count: (\d+)", ask(
+        'execute if items entity @e[type=minecraft:item,distance=..40] contents minecraft:enchanted_book[minecraft:stored_enchantments~[{enchantments:"#beyond_mortal:all"}]]'))
+    count_all = int(any_level.group(1)) if any_level else total
+    cmd("kill @e[type=minecraft:item,distance=..60]")
+    return count_all > 0, f"{count_all} mod books from {rolls} rolls of {table}"
+
+
+def nether_loot():
+    return books_from("bastion_other")
+
+
+def fortress_loot():
+    return books_from("nether_bridge")
+
+
+def end_loot():
+    return books_from("end_city_treasure", 30)
+
+
+def overworld_loot():
+    return books_from("simple_dungeon")
+
+
+def books_combine():
+    anvil('minecraft:enchanted_book[minecraft:stored_enchantments={"beyond_mortal:winters_bite":1}]',
+          'minecraft:enchanted_book[minecraft:stored_enchantments={"beyond_mortal:winters_bite":1}]')
+    ok = true('items entity @s container.* minecraft:enchanted_book[minecraft:stored_enchantments~[{enchantments:"beyond_mortal:winters_bite",levels:2}]]')
+    return ok, "two level I books made level II" if ok else "books did not combine"
+
+
 # ---------------------------------------------------------------- melee
 
 def winters_bite():
@@ -709,7 +752,7 @@ def achievements():
     return len(have) == len(names), f"{len(have)}/{len(names)} sampled achievements awarded"
 
 
-TESTS = [crown_keeps_its_name, placed_leaves, beyond_mortal, oak_tree, mangrove_tree, battle_axe, motherlode, lumberjacks_wrath, earthshaker, dragons_breath_forge, void_pocket, reapers_sweep,
+TESTS = [overworld_loot, nether_loot, fortress_loot, end_loot, books_combine, crown_keeps_its_name, placed_leaves, beyond_mortal, oak_tree, mangrove_tree, battle_axe, motherlode, lumberjacks_wrath, earthshaker, dragons_breath_forge, void_pocket, reapers_sweep,
          sages_insight, winters_bite, serpents_kiss, skyfall, bloodthirst, final_verdict, cornered_beast,
          headhunter, starburst, seekers_eye, arrow_storm, blink_shot, deadeye, skyhook, owl_sight,
          tidecaller, titans_heart, phantom_step, moon_leap, windrunner, meteor_crash, comet_wings,

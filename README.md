@@ -41,7 +41,7 @@ Built against Horizon build `66610a2` (`nightly-2026-12-30`). Horizon changes qu
 
 ## Get the enchantments
 
-They appear in the enchanting table, villager trades and loot, like vanilla ones. Operators can also use:
+They appear in the enchanting table, librarian trades, fishing and random loot like vanilla ones. Structure chests in the Overworld, Nether and End also have their own chance of a Beyond Mortal book (12%, 20% in the Nether, 35% in rare chests such as End cities). Each dimension has its own common books; see [where each is common](docs/enchantments.md#where-books-are-common). Operators can also use:
 
 ```
 /enchant @s beyond_mortal:motherlode
