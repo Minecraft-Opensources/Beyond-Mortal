@@ -30,6 +30,8 @@ The package is `target/horizon-mod/beyond_mortal.hmod`.
 | `src/fx.rs` | Particles and sounds |
 | `src/awards.rs` | The final achievement |
 
+`build --wasm` writes a `[wasm]` section into `horizon-mod.toml`. Do not commit it: a fresh checkout has no `mod.wasm`, so `check` would refuse the project. Run `git checkout horizon-mod.toml` after building.
+
 ## What is verified
 
 On Horizon `nightly-2026-12-30-66610a2`:
