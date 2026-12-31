@@ -6,6 +6,7 @@ Numbers below are the defaults; operators can change them with `/beyondmortal`. 
 
 | Enchantment | ID | Max | On | What it does | Effect |
 |---|---|---|---|---|---|
+| Haste | `haste` | III | Mining tools | Haste I / II / III while held | Sparkles on the mined block |
 | Motherlode | `motherlode` | I | Pickaxe | Breaks up to 64 connected ores | Crit stars, amethyst chime, ore count |
 | Lumberjack's Wrath | `lumberjacks_wrath` | I | Axe | Fells up to 128 logs of a natural tree | Green sparkles, stripping sound |
 | Earthshaker | `earthshaker` | I | Pickaxe, shovel | Digs 3x3 | Dust, explosion |
@@ -72,7 +73,7 @@ Chest books are weighted by dimension: an enchantment is ten times as likely in 
 
 | Overworld | Nether | End |
 |---|---|---|
-| Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep, Sage's Insight, Tidecaller, Windrunner, Moon Leap, Winter's Bite, Bloodthirst, Arrow Storm, Deadeye | Dragon's Breath Forge, Serpent's Kiss, Final Verdict, Headhunter, Cornered Beast, Starburst, Titan's Heart, Meteor Crash | Void Pocket, Skyfall, Seeker's Eye, Blink Shot, Skyhook, Owl Sight, Phantom Step, Comet Wings, Soulbound |
+| Haste, Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep, Sage's Insight, Tidecaller, Windrunner, Moon Leap, Winter's Bite, Bloodthirst, Arrow Storm, Deadeye | Dragon's Breath Forge, Serpent's Kiss, Final Verdict, Headhunter, Cornered Beast, Starburst, Titan's Heart, Meteor Crash | Void Pocket, Skyfall, Seeker's Eye, Blink Shot, Skyhook, Owl Sight, Phantom Step, Comet Wings, Soulbound |
 
 ## Limit Breaker cores
 

@@ -345,7 +345,7 @@ ALL = ["winters_bite", "serpents_kiss", "skyfall", "titans_heart", "moon_leap", 
        "owl_sight", "motherlode", "lumberjacks_wrath", "earthshaker", "dragons_breath_forge", "void_pocket",
        "reapers_sweep", "bloodthirst", "final_verdict", "headhunter", "cornered_beast", "starburst",
        "seekers_eye", "blink_shot", "deadeye", "phantom_step", "meteor_crash", "comet_wings", "soulbound",
-       "sages_insight", "arrow_storm", "skyhook"]
+       "sages_insight", "arrow_storm", "skyhook", "haste"]
 
 
 def beyond_mortal():

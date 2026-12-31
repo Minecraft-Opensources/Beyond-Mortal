@@ -6,7 +6,7 @@ use crate::config;
 use mod_api::{LevelRef, ParticleKey, ParticleOptions, Registrar, ServerHost, SoundSource};
 
 /// (enchantment, particle, count, sound, pitch)
-const TABLE: [(&str, &str, i32, &str, f32); 37] = [
+const TABLE: [(&str, &str, i32, &str, f32); 38] = [
     ("winters_bite", "snowflake", 25, "block.glass.break", 1.0),
     ("serpents_kiss", "item_slime", 20, "entity.spider.ambient", 1.0),
     ("skyfall", "electric_spark", 40, "item.trident.thunder", 1.0),
@@ -17,6 +17,7 @@ const TABLE: [(&str, &str, i32, &str, f32); 37] = [
     ("tidecaller", "nautilus", 6, "", 1.0),
     ("owl_sight", "glow", 4, "", 1.0),
     ("owl_eyes", "dust", 1, "", 1.0),
+    ("haste", "wax_off", 3, "", 1.0),
     ("crown", "dust", 1, "", 1.0),
     ("crown_flame", "small_flame", 1, "", 1.0),
     ("crown_shine", "wax_on", 1, "", 1.0),

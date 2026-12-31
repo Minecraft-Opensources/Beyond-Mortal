@@ -47,6 +47,7 @@ pub const CATEGORIES: [(&str, &str); 6] = [
 ];
 
 pub const PAGES: &[Page] = &[
+    page("haste", "Haste", "mining", 3, &[]),
     page("motherlode", "Motherlode", "mining", 1, &[field("limit", "Most ores", 64, 2, 256)]),
     page("lumberjacks_wrath", "Lumberjack's Wrath", "mining", 1, &[
         field("limit", "Most logs", 128, 2, 512),

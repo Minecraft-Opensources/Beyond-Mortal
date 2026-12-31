@@ -17,8 +17,8 @@ fn combat_count<'a>(enchantments: impl Iterator<Item = &'a str>) -> usize {
 }
 
 /// Advancement files, matching tools/gen_data.py.
-const OTHERS: [&str; 33] = [
-    "battle_axe",
+const OTHERS: [&str; 34] = [
+    "battle_axe", "haste",
     "winters_bite", "serpents_kiss", "skyfall", "titans_heart", "moon_leap", "windrunner",
     "tidecaller", "owl_sight", "motherlode", "lumberjacks_wrath", "earthshaker",
     "dragons_breath_forge", "void_pocket", "reapers_sweep", "bloodthirst", "final_verdict",

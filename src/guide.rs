@@ -22,6 +22,7 @@ fn goes_on(id: &str) -> (&'static str, &'static str) {
         "earthshaker" => ("Pickaxes and shovels", "Pickaxes and shovels"),
         "void_pocket" => ("Mining tools", "Mining tools"),
         "reapers_sweep" => ("Hoes", "Hoes"),
+        "haste" => ("Pickaxes, axes, shovels, hoes", "Mining tools"),
         "sages_insight" => ("Weapons and mining tools", "Weapons and mining tools"),
         "skyfall" => ("Swords, axes, spears, maces", "Swords, spears and axes"),
         "bloodthirst" | "winters_bite" | "serpents_kiss" | "final_verdict" | "headhunter"
@@ -43,7 +44,7 @@ fn goes_on(id: &str) -> (&'static str, &'static str) {
 fn home(id: &str) -> &'static str {
     match id {
         "motherlode" | "lumberjacks_wrath" | "earthshaker" | "reapers_sweep" | "sages_insight"
-        | "tidecaller" | "windrunner" | "moon_leap" | "winters_bite" | "bloodthirst"
+        | "haste" | "tidecaller" | "windrunner" | "moon_leap" | "winters_bite" | "bloodthirst"
         | "arrow_storm" | "deadeye" => "Overworld",
         "dragons_breath_forge" | "serpents_kiss" | "final_verdict" | "headhunter"
         | "cornered_beast" | "starburst" | "titans_heart" | "meteor_crash" => "Nether",
@@ -55,6 +56,7 @@ fn home(id: &str) -> &'static str {
 fn detail(id: &str) -> Vec<String> {
     let n = |key: &str| config::get(id, key);
     match id {
+        "haste" => vec!["Haste I / II / III while held".into()],
         "motherlode" => vec![format!("Up to {} ores. Sneak to mine one", n("limit"))],
         "lumberjacks_wrath" => vec![
             format!("Natural trees only, up to {} logs", n("limit")),
@@ -329,7 +331,7 @@ mod tests {
     fn collected_enchantments_are_ticked_and_counted() {
         let names: Vec<String> = view(MAIN, false, &["skyfall"]).buttons.into_iter().map(|b| b.name).collect();
         assert!(names.iter().any(|n| n == "\u{2714} Skyfall"));
-        assert!(names.iter().any(|n| n == "Collected 1 of 29"));
+        assert!(names.iter().any(|n| n == "Collected 1 of 30"));
     }
 
     #[test]

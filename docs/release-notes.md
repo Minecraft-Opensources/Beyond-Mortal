@@ -6,6 +6,7 @@
 
 ## Improved in 1.0.1
 
+- **New enchantment: Haste (I-III)** for mining tools: Haste while you hold the tool.
 - **Bow enchantments work with a bow or crossbow in the off hand.**
 - **Dragon's Breath Forge** turns every log and wood type to charcoal, and also dries sponges and pops chorus fruit.
 - **Reaper's Sweep** harvests cocoa (and replants it), melons and pumpkins.

@@ -100,6 +100,7 @@ def coded(key, name, items, slot, max_level=1, weight=2, primary=None):
 
 
 keys += [
+    coded("haste", "Haste", "mining", "mainhand", 3),
     coded("earthshaker", "Earthshaker", f"#{NS}:diggers", "mainhand", weight=1),
     coded("dragons_breath_forge", "Dragon's Breath Forge", "#minecraft:pickaxes", "mainhand"),
     coded("void_pocket", "Void Pocket", "mining", "mainhand"),
@@ -253,7 +254,7 @@ save(f"{NS}/tags/enchantment/all.json", {"values": keys})
 # Where each book is common. It can still turn up in the other two, ten times more rarely.
 HOMES = {
     "overworld": ["motherlode", "lumberjacks_wrath", "earthshaker", "reapers_sweep", "sages_insight",
-                  "tidecaller", "windrunner", "moon_leap", "winters_bite", "bloodthirst", "arrow_storm",
+                  "haste", "tidecaller", "windrunner", "moon_leap", "winters_bite", "bloodthirst", "arrow_storm",
                   "deadeye"],
     "nether": ["dragons_breath_forge", "serpents_kiss", "final_verdict", "headhunter", "cornered_beast",
                "starburst", "titans_heart", "meteor_crash"],

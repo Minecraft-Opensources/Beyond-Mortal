@@ -43,6 +43,17 @@ def offhand_bow():
     end = state()["player"]["position"]
     return end[2] - start[2] > 6, f"off-hand Blink Shot moved z {start[2]:.1f} -> {end[2]:.1f}"
 
+def haste_while_held():
+    reset()
+    give("netherite_pickaxe", "haste", 3)
+    wait(30)
+    active = true('data entity @s active_effects[{id:"minecraft:haste",amplifier:2b}]')
+    ctl("select", 2)
+    wait(60)
+    gone = not true('data entity @s active_effects[{id:"minecraft:haste"}]')
+    ctl("select", 1)
+    return active and gone, f"Haste III while held={active}, gone after switching={gone}"
+
 def guide_screen():
     reset("creative")
     cmd("advancement revoke @s everything")
@@ -58,7 +69,7 @@ def guide_screen():
     return True, "screenshot taken"
 
 cmd("difficulty normal"); cmd("time set midnight"); cmd("gamerule send_command_feedback true")
-for test in (forge_all_logs, reaper_cocoa, reaper_melons, offhand_bow, guide_screen):
+for test in (haste_while_held, forge_all_logs, reaper_cocoa, reaper_melons, offhand_bow, guide_screen):
     try:
         ok, note = test()
     except Exception as error:

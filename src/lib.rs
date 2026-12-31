@@ -180,6 +180,15 @@ fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
     }
     if tick.is_multiple_of(10) {
         awards::battle_axe(host, player);
+        let haste = util::held_level(host, player, "haste");
+        if haste > 0
+            && let Some(key) = host.effect_key("minecraft:haste")
+            && let Some(living) = host.living(me)
+        {
+            // Short, so it ends soon after the tool is put away.
+            let amplifier = haste.min(3) as i32 - 1;
+            living.add_effect(host, &ActiveEffect::new(key, 25, amplifier, false, false, true));
+        }
         if util::worn_level(host, player, EquipmentSlot::Head, "owl_sight") > 0 {
             hold_effect(host, player, "minecraft:night_vision");
             let dark = me.position(host).zip(me.level(host)).is_some_and(|(p, level)| {
@@ -317,6 +326,12 @@ impl Hooks for Mod {
         if empty {
             let smelting = mining::smelting(host);
             self.state().smelting = smelting;
+        }
+        if let Some(player) = host.acting_player()
+            && util::held_level(host, player, "haste") > 0
+            && let Some(level) = player.level(host)
+        {
+            fx::particles(host, level, event.pos.map(|c| f64::from(c) + 0.5), "haste");
         }
         let flow = match host.acting_player() {
             Some(player) => mining::break_block(host, player, event),

@@ -38,6 +38,7 @@ const ABOUT: &[(&str, &str, &str)] = &[
     ("armor", "diamond_chestplate", "Worn and kept powers"),
     ("core", "nether_star", "Push past vanilla limits"),
     ("general", "comparator", "Effects and targeting"),
+    ("haste", "golden_pickaxe", "Mine faster while you hold it"),
     ("motherlode", "diamond_ore", "Breaks a whole ore vein"),
     ("lumberjacks_wrath", "iron_axe", "Fells a whole natural tree"),
     ("earthshaker", "iron_shovel", "Digs a wide square"),
