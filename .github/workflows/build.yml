@@ -3,7 +3,6 @@ name: Build
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -57,31 +56,45 @@ jobs:
             target/horizon-mod/beyond_mortal.hmod.sha256
           if-no-files-found: error
 
+  # A merge to main whose version has no release yet is tagged and released.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Tag matches the mod version
+      - name: Is this version already released?
+        id: version
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' horizon-mod.toml | head -1)
-          test "$GITHUB_REF_NAME" = "v$version" || { echo "Tag $GITHUB_REF_NAME, but horizon-mod.toml says $version"; exit 1; }
+          test -n "$version"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged: nothing to release"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/download-artifact@v8
+        if: steps.version.outputs.new == 'true'
         with:
           name: beyond_mortal
           path: dist
 
-      - name: Publish
+      - name: Tag and publish
+        if: steps.version.outputs.new == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           # 0.x versions are pre-releases.
           flags=""
-          case "$GITHUB_REF_NAME" in v0.*) flags="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* docs/images/*.png --title "Beyond Mortal $GITHUB_REF_NAME" \
-            --notes-file docs/release-notes.md --generate-notes $flags
+          case "$TAG" in v0.*) flags="--prerelease" ;; esac
+          # Creates the tag on this commit along with the release.
+          gh release create "$TAG" dist/* docs/images/*.png --target "$GITHUB_SHA" \
+            --title "Beyond Mortal $TAG" --notes-file docs/release-notes.md --generate-notes $flags
