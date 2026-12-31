@@ -2,6 +2,7 @@
 //! The ones that need no code are in tools/gen_data.py.
 use std::sync::OnceLock;
 
+use crate::config;
 use mod_api::{LevelRef, ParticleKey, ParticleOptions, Registrar, ServerHost, SoundSource};
 
 /// (enchantment, particle, count, sound, pitch)
@@ -10,7 +11,7 @@ const TABLE: [(&str, &str, i32, &str, f32); 22] = [
     ("lumberjacks_wrath", "happy_villager", 25, "item.axe.strip", 0.7),
     ("earthshaker", "poof", 30, "entity.generic.explode", 1.4),
     ("dragons_breath_forge", "flame", 15, "block.blastfurnace.fire_crackle", 1.0),
-    ("void_pocket", "portal", 20, "entity.item.pickup", 0.6),
+    ("void_pocket", "portal", 3, "", 1.0),
     ("reapers_sweep", "happy_villager", 30, "item.crop.plant", 1.0),
     ("sages_insight", "enchant", 30, "entity.experience_orb.pickup", 0.8),
     ("bloodthirst", "heart", 3, "entity.generic.drink", 0.8),
@@ -46,6 +47,9 @@ fn row(name: &str) -> Option<usize> {
 
 /// Particles only, at a point.
 pub fn particles(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], name: &str) {
+    if config::get("general", "effects") == 0 {
+        return;
+    }
     let Some(i) = row(name) else { return };
     if let Some(key) = KEYS.get().and_then(|keys| keys.get(i)) {
         let options = ParticleOptions::simple(*key);
@@ -55,6 +59,9 @@ pub fn particles(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], name:
 
 /// The enchantment's particles and sound at a point.
 pub fn play(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], name: &str) {
+    if config::get("general", "effects") == 0 {
+        return;
+    }
     particles(host, level, at, name);
     let Some((.., sound, pitch)) = row(name).map(|i| TABLE[i]) else {
         return;

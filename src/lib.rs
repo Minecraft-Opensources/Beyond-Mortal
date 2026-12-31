@@ -1,25 +1,28 @@
 //! Beyond Mortal: server-side enchantments. See brief.md for the agreed list.
+mod admin;
 mod anvil;
 mod awards;
 mod bow;
 mod combat;
+mod config;
 mod fx;
+mod menu;
 mod mining;
 mod search;
+mod soulbound;
 mod util;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use mod_api::{
     self, Hooks, AnvilUpdateEvent, AttackEntityEvent, BlockDropsEvent, BreakBlockEvent, EquipmentSlot,
-    Flow, HostSide, ItemStack, LevelHost, LevelRandomHost, LivingDamagePostEvent,
+    Flow, HostSide, LevelHost, LevelRandomHost, LivingDamagePostEvent,
     LivingDropsEvent, LivingIncomingDamageEvent, PlayerRespawnedEvent, ProjectileImpactEvent,
-    ProjectileLaunchEvent, AnvilCraftPostEvent, LivingDeathEvent, Registrar, RegistrationContext, ServerHost, ServerTickEvent, ServerTickPhase, SoundSource,
+    Identifier, ProjectileLaunchEvent, AnvilCraftPostEvent, LivingDeathEvent, Registrar, RegistrationContext, ServerHost, ServerTickEvent, ServerTickPhase, Command, CustomClickActionEvent, GetEnchantmentLevelEvent,
+    MobCategory, RegisterCommandsEvent, RunModCommandEvent, Tag,
 };
-
-const BLINK_COOLDOWN: u64 = 100;
 
 /// World effects asked by hooks that cannot write, done on the next tick.
 enum Later {
@@ -39,7 +42,7 @@ struct State {
     arrows: HashMap<u32, bow::Shot>,
     blink_ready: HashMap<u128, u64>,
     later: Vec<Later>,
-    soulbound: HashMap<u128, Vec<ItemStack>>,
+    loaded: bool,
     smelting: mining::Smelting,
     seed: u64,
 }
@@ -136,20 +139,30 @@ impl Mod {
     }
 }
 
-/// Curves an arrow toward the nearest mob within 8 blocks.
+fn hostile(host: &dyn ServerHost, entity: mod_api::EntityRef) -> bool {
+    entity
+        .kind(host)
+        .and_then(|kind| kind.category(host))
+        == Some(MobCategory::Monster)
+}
+
+/// Curves an arrow toward the nearest mob in range.
 fn seek(host: &mut dyn ServerHost, arrow: mod_api::EntityRef) {
     let (Some(at), Some(velocity), Some(level)) =
         (arrow.position(host), arrow.velocity(host), arrow.level(host))
     else {
         return;
     };
+    let range = f64::from(config::get("seekers_eye", "range"));
+    let only_hostile = config::get("general", "hostile_only") != 0;
     let nearby = level
-        .entities_in(host, at.map(|c| c - 8.0), at.map(|c| c + 8.0))
+        .entities_in(host, at.map(|c| c - range), at.map(|c| c + range))
         .unwrap_or_default();
     let target = nearby
         .into_iter()
         // Mobs only: something alive that is not a player.
         .filter(|e| host.living(*e).is_some_and(|l| l.health(host).is_some_and(|h| h > 0.0) && l.player(host).is_none()))
+        .filter(|e| !only_hostile || hostile(host, *e))
         .filter_map(|e| e.position(host).map(|p| [p[0], p[1] + 0.8, p[2]]))
         .min_by(|a, b| bow::distance(at, *a).total_cmp(&bow::distance(at, *b)));
     if let Some(target) = target {
@@ -164,12 +177,23 @@ fn shockwave(host: &mut dyn ServerHost, id: u32, level: u32) {
     let (Some(at), Some(world)) = (me.position(host), me.level(host)) else {
         return;
     };
-    let radius = 2.0 + f64::from(level);
+    let radius = f64::from(config::get("meteor_crash", "radius")) + f64::from(level);
+    let damage = config::get("meteor_crash", "damage") as f32 * level as f32;
+    let only_hostile = config::get("general", "hostile_only") != 0;
+    let players = config::get("meteor_crash", "players") != 0;
     let nearby = world
         .entities_in(host, at.map(|c| c - radius), at.map(|c| c + radius))
         .unwrap_or_default();
     for other in nearby {
-        if other.id() == id || host.living(other).is_none() {
+        let Some(living) = host.living(other) else {
+            continue;
+        };
+        let spared = if living.player(host).is_some() {
+            !players
+        } else {
+            only_hostile && !hostile(host, other)
+        };
+        if other.id() == id || spared {
             continue;
         }
         if let Some(p) = other.position(host) {
@@ -177,7 +201,7 @@ fn shockwave(host: &mut dyn ServerHost, id: u32, level: u32) {
             other.hurt(
                 host,
                 "minecraft:player_attack",
-                2.0 + 2.0 * level as f32,
+                damage,
                 Some(me),
                 Some(me),
             );
@@ -254,7 +278,7 @@ impl Hooks for Mod {
     ) -> Flow {
         let mut state = self.state();
         if let Some(&level) = state.armor.phantom.get(&event.entity)
-            && state.roll() < 0.05 * level as f32
+            && state.roll() < config::get("phantom_step", "chance") as f32 / 100.0 * level as f32
         {
             if let Ok(id) = u32::try_from(event.entity) {
                 state.later.push(Later::Fx(id, "phantom_step"));
@@ -279,7 +303,7 @@ impl Hooks for Mod {
             && let Some(shot) = state.arrows.get(&arrow)
         {
             let range = bow::distance(shot.from, event.victim.position);
-            bonus = bow::deadeye_bonus(shot.deadeye, range);
+            bonus = bow::deadeye_bonus(shot.deadeye, config::get("deadeye", "bonus"), range);
             if bonus > 0.0
                 && let Ok(victim) = u32::try_from(event.entity)
             {
@@ -303,8 +327,8 @@ impl Hooks for Mod {
             && attack.lifesteal > 0
             && let Ok(id) = u32::try_from(event.source.direct)
         {
-            // Half a heart per level.
-            state.later.push(Later::Heal(id, attack.lifesteal as f32));
+            let heal = attack.lifesteal as f32 * config::get("bloodthirst", "heal") as f32;
+            state.later.push(Later::Heal(id, heal));
         }
     }
 
@@ -322,12 +346,12 @@ impl Hooks for Mod {
                 }
                 !bound
             });
-            if !kept.is_empty() {
-                self.state()
-                    .soulbound
-                    .entry(player.uuid())
-                    .or_default()
-                    .extend(kept);
+            if !kept.is_empty() && !soulbound::store(host, player.uuid(), &kept) {
+                // Could not be saved: let them drop rather than vanish.
+                let at = player.entity().position(host).unwrap_or_default();
+                event
+                    .drops
+                    .extend(kept.into_iter().map(|s| mod_api::ItemDrop::new(s, at, [0.0; 3], 10)));
             }
         } else {
             let roll = self.state().roll();
@@ -337,21 +361,11 @@ impl Hooks for Mod {
     }
 
     fn player_respawned(&self, host: &mut dyn ServerHost, event: &mut PlayerRespawnedEvent<'_>) {
-        let Some(kept) = self.state().soulbound.remove(&event.player) else {
-            return;
-        };
         let Some(player) = host.player(event.player) else {
             return;
         };
-        let used: HashSet<u32> = player
-            .inventory_slots(host)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|(slot, _)| slot)
-            .collect();
-        let free = (0..36).filter(|slot| !used.contains(slot));
-        for (slot, stack) in free.zip(kept) {
-            let _ = player.set_inventory_slot(host, slot, Some(stack));
+        if !soulbound::give_back(host, player, event.player) {
+            return;
         }
         self.state()
             .later
@@ -399,7 +413,7 @@ impl Hooks for Mod {
                 host,
                 None,
                 event.at,
-                2.0,
+                config::get("starburst", "power") as f32,
                 false,
                 mod_api::ExplosionInteraction::None,
                 Default::default(),
@@ -415,7 +429,7 @@ impl Hooks for Mod {
             {
                 self.state()
                     .blink_ready
-                    .insert(shot.shooter, now + BLINK_COOLDOWN);
+                    .insert(shot.shooter, now + 20 * config::get("blink_shot", "cooldown") as u64);
                 fx::play(host, level, event.at, "blink_shot");
             }
         }
@@ -425,6 +439,10 @@ impl Hooks for Mod {
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
         if !matches!(event.phase, ServerTickPhase::ServerTickStart { .. }) {
             return;
+        }
+        let loaded = std::mem::replace(&mut self.state().loaded, true);
+        if !loaded {
+            admin::load(host);
         }
         let tick = {
             let mut state = self.state();
@@ -458,6 +476,53 @@ impl Hooks for Mod {
             fx::play(host, level, [at[0], at[1] + 0.8, at[2]], "core");
             fx::play(host, level, [at[0], at[1] + 0.8, at[2]], "core_glow");
         }
+    }
+
+    /// Switched-off enchantments and level limits, for everything that reads levels.
+    fn get_enchantment_level(&self, event: &mut GetEnchantmentLevelEvent<'_>) {
+        let changed: Vec<(Identifier, u32)> = event
+            .enchantments
+            .iter()
+            .filter_map(|(id, level)| {
+                let name = id.to_string();
+                let allowed = config::effective(name.strip_prefix(util::NS)?, level);
+                (allowed != level).then(|| (id.clone(), allowed))
+            })
+            .collect();
+        for (id, level) in changed {
+            event.enchantments.set(id, level);
+        }
+    }
+
+    fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        event
+            .commands
+            .push(Command::op("beyondmortal", admin::LEVEL).alias("bm"));
+    }
+
+    fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
+        if event.command.literals.first().is_none_or(|l| l != "beyondmortal" && l != "bm") {
+            return Flow::Continue;
+        }
+        if let Some(player) = host.acting_player() {
+            admin::show(host, player, "main");
+        }
+        Flow::Cancel
+    }
+
+    fn custom_click_action(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut CustomClickActionEvent<'_>,
+    ) -> Flow {
+        if !event.id.starts_with(util::NS) {
+            return Flow::Continue;
+        }
+        if let Some(player) = host.player(event.player) {
+            let payload: Option<&Tag> = event.payload;
+            admin::click(host, player, event.id, payload);
+        }
+        Flow::Cancel
     }
 
     fn anvil_update(&self, _: HostSide, event: &mut AnvilUpdateEvent<'_>) -> Flow {

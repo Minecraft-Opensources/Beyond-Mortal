@@ -29,6 +29,8 @@ The package is `target/horizon-mod/beyond_mortal.hmod`.
 | `src/anvil.rs` | Cores |
 | `src/fx.rs` | Particles and sounds |
 | `src/awards.rs` | The final achievement |
+| `src/config.rs`, `menu.rs`, `admin.rs` | Settings and the in-game menu |
+| `src/soulbound.rs` | Saved Soulbound items |
 
 `build --wasm` writes a `[wasm]` section into `horizon-mod.toml`. Do not commit it: a fresh checkout has no `mod.wasm`, so `check` would refuse the project. Run `git checkout horizon-mod.toml` after building.
 
@@ -46,7 +48,7 @@ The server logs `Couldn't load tag ... missing following references` while start
 
 ## Known limits
 
-- Soulbound items are held in memory: a server restart while a player is on the death screen loses them.
+- Soulbound items wait in `<world>/horizon-mod-data/beyond_mortal/soulbound/` until the player respawns.
 - A log build of the same wood touching a natural tree, with none of the blocks listed in the enchantment docs, would be felled with it.
 - Reaper's Sweep replants without using a seed.
 - Blink Shot can carry players past walls. Consider this on PvP servers.

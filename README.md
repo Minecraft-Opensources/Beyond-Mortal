@@ -34,6 +34,19 @@ They appear in the enchanting table, villager trades and loot, like vanilla ones
 /enchant @s beyond_mortal:motherlode
 ```
 
+## Settings
+
+Operators (permission level 2+) run `/beyondmortal` (or `/bm`) to open a menu in game. No client mod is needed.
+
+- Turn any enchantment or core on or off
+- Cap the highest working level of an enchantment
+- Change limits, chances, damage, cooldowns and core costs, including how high the Ascension Core can reach (up to 20)
+- Turn effects off, and choose whether homing arrows and shockwaves spare everything but hostile mobs
+
+Changes apply at once and are saved to `config/beyond_mortal/settings.txt`.
+
+A switched-off enchantment has no effect, but can still appear in the enchanting table, loot and trades. Winter's Bite, Serpent's Kiss, Skyfall, Skyhook, Titan's Heart, Moon Leap, Windrunner, Sage's Insight, Arrow Storm, Owl Sight and Tidecaller have only the on/off switch and, if they have several levels, the level cap.
+
 ## Docs
 
 - [Enchantments, cores and achievements](docs/enchantments.md)

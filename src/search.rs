@@ -3,9 +3,6 @@ use std::collections::{HashSet, VecDeque};
 
 pub type Pos = [i32; 3];
 
-pub const VEIN_LIMIT: usize = 64;
-pub const TREE_LIMIT: usize = 128;
-
 fn neighbours([x, y, z]: Pos) -> impl Iterator<Item = Pos> {
     (-1..=1).flat_map(move |dx| {
         (-1..=1).flat_map(move |dy| {
@@ -35,8 +32,8 @@ fn flood(origin: Pos, limit: usize, matches: impl Fn(Pos) -> bool) -> Vec<Pos> {
     found
 }
 
-pub fn vein(origin: Pos, same_ore: impl Fn(Pos) -> bool) -> Vec<Pos> {
-    flood(origin, VEIN_LIMIT, same_ore)
+pub fn vein(origin: Pos, limit: usize, same_ore: impl Fn(Pos) -> bool) -> Vec<Pos> {
+    flood(origin, limit, same_ore)
 }
 
 /// The logs to fell, the origin first; None when this is not a natural tree.
@@ -44,11 +41,12 @@ pub fn vein(origin: Pos, same_ore: impl Fn(Pos) -> bool) -> Vec<Pos> {
 /// something only a player builds.
 pub fn tree(
     origin: Pos,
+    limit: usize,
     same_log: impl Fn(Pos) -> bool,
     natural_leaves: impl Fn(Pos) -> bool,
     built: impl Fn(Pos) -> bool,
 ) -> Option<Vec<Pos>> {
-    let logs = flood(origin, TREE_LIMIT, |p| p[1] >= origin[1] && same_log(p));
+    let logs = flood(origin, limit, |p| p[1] >= origin[1] && same_log(p));
     let has_leaves = logs.iter().any(|&log| neighbours(log).any(&natural_leaves));
     let touches_build = logs.iter().any(|&log| neighbours(log).any(&built));
     (has_leaves && !touches_build).then_some(logs)
@@ -65,33 +63,33 @@ mod tests {
     #[test]
     fn natural_tree_is_felled() {
         let logs = trunk();
-        let found = tree([0, 0, 0], |p| logs.contains(&p), |p| p == [1, 4, 0], |_| false);
+        let found = tree([0, 0, 0], 128, |p| logs.contains(&p), |p| p == [1, 4, 0], |_| false);
         assert_eq!(found.map(|f| f.len()), Some(5));
     }
 
     #[test]
     fn logs_without_natural_leaves_are_kept() {
         let logs = trunk();
-        assert!(tree([0, 0, 0], |p| logs.contains(&p), |_| false, |_| false).is_none());
+        assert!(tree([0, 0, 0], 128, |p| logs.contains(&p), |_| false, |_| false).is_none());
     }
 
     #[test]
     fn a_tree_touching_a_house_is_kept() {
         let logs = trunk();
-        let found = tree([0, 0, 0], |p| logs.contains(&p), |p| p == [1, 4, 0], |p| p == [-1, 0, 0]);
+        let found = tree([0, 0, 0], 128, |p| logs.contains(&p), |p| p == [1, 4, 0], |p| p == [-1, 0, 0]);
         assert!(found.is_none());
     }
 
     #[test]
     fn nothing_below_the_cut() {
         let logs = trunk();
-        let found = tree([0, 2, 0], |p| logs.contains(&p), |p| p == [1, 4, 0], |_| false);
+        let found = tree([0, 2, 0], 128, |p| logs.contains(&p), |p| p == [1, 4, 0], |_| false);
         assert_eq!(found.map(|f| f.len()), Some(3));
     }
 
     #[test]
     fn vein_is_capped() {
-        assert_eq!(vein([0, 0, 0], |_| true).len(), VEIN_LIMIT);
+        assert_eq!(vein([0, 0, 0], 64, |_| true).len(), 64);
     }
 }
 

@@ -1,6 +1,6 @@
 # Enchantments
 
-All use built-in Minecraft particles and sounds. Breaking enchantments (Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep) are off while sneaking.
+Numbers below are the defaults; operators can change them with `/beyondmortal`. All use built-in Minecraft particles and sounds. Breaking enchantments (Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep) are off while sneaking.
 
 ## Mining and tools
 
@@ -55,7 +55,7 @@ Headhunter works on zombies, skeletons, wither skeletons, creepers, piglins and 
 | Windrunner | `windrunner` | III | Leggings | +10% speed per level | Clouds while sprinting |
 | Meteor Crash | `meteor_crash` | III | Boots | A damaging fall sends a shockwave | Dust ring, explosion |
 
-Meteor Crash reaches 2 blocks plus 1 per level and deals 2 + 2 per level damage, to players too.
+Meteor Crash reaches 2 blocks plus 1 per level and deals 2 damage per level. By default it and Seeker's Eye affect hostile mobs only, and it does not hurt players.
 
 ## Special
 

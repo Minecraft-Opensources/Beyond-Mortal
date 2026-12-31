@@ -7,7 +7,7 @@ use mod_api::{
     Identifier, ItemKey, ItemStack, PlayerRef, ServerHost, Text,
 };
 
-use crate::{fx, search, util};
+use crate::{config, fx, search, util};
 
 /// Ores of one group make one vein, so stone and deepslate variants go together.
 const ORE_TAGS: [&str; 8] = [
@@ -118,7 +118,8 @@ fn extra_blocks(
             .iter()
             .any(|id| host.block_key(id) == Some(origin.block()));
         if group.is_some() || other {
-            let found = search::vein(event.pos, |p| {
+            let limit = config::get("motherlode", "limit") as usize;
+            let found = search::vein(event.pos, limit, |p| {
                 block_at(p).is_some_and(|s| match group {
                     Some(tag) => in_tag(host, s, tag),
                     None => s.block() == origin.block(),
@@ -133,6 +134,7 @@ fn extra_blocks(
     {
         let found = search::tree(
             event.pos,
+            config::get("lumberjacks_wrath", "limit") as usize,
             |p| block_at(p).is_some_and(|s| s.block() == origin.block()),
             |p| {
                 block_at(p).is_some_and(|s| {
@@ -152,7 +154,8 @@ fn extra_blocks(
             .find(|t| in_tag(host, origin, t))?;
         let eye = player.entity().eye_position(host)?;
         let face = search::facing_axis(eye, event.pos);
-        let found = search::square(event.pos, face, 1, |p| {
+        let radius = config::get("earthshaker", "radius");
+        let found = search::square(event.pos, face, radius, |p| {
             block_at(p).is_some_and(|s| {
                 in_tag(host, s, tag)
                     && host
@@ -165,7 +168,8 @@ fn extra_blocks(
     }
 
     if util::level(tool, "reapers_sweep") > 0 && ripe(host, origin) {
-        let found = search::square(event.pos, 1, 2, |p| {
+        let radius = config::get("reapers_sweep", "radius");
+        let found = search::square(event.pos, 1, radius, |p| {
             block_at(p).is_some_and(|s| ripe(host, s))
         });
         return Some(("reapers_sweep", found));

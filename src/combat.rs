@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use mod_api::{EquipmentSlot, ItemDrop, LivingDropsEvent, ServerHost};
 
-use crate::{fx, util};
+use crate::{config, fx, util};
 
 /// One melee attack: what the attacker's weapon does to this victim.
 #[derive(Clone, Copy, Default)]
@@ -12,6 +12,10 @@ pub struct Attack {
     pub victim: i32,
     pub bonus: f32,
     pub lifesteal: u32,
+}
+
+fn percent(page: &str, key: &str) -> f32 {
+    config::get(page, key) as f32 / 100.0
 }
 
 pub fn prepare(host: &mut dyn ServerHost, attacker: mod_api::PlayerRef, victim: i32) -> Option<Attack> {
@@ -30,14 +34,14 @@ pub fn prepare(host: &mut dyn ServerHost, attacker: mod_api::PlayerRef, victim: 
     let verdict = util::level(&weapon, "final_verdict");
     if verdict > 0
         && let Ok(id) = u32::try_from(victim)
-        && host.entity(id).is_some_and(|v| low(host, v, 0.3))
+        && host.entity(id).is_some_and(|v| low(host, v, percent("final_verdict", "below")))
     {
-        attack.bonus += 0.2 * verdict as f32;
+        attack.bonus += percent("final_verdict", "bonus") * verdict as f32;
         fx::on(host, id, "final_verdict");
     }
     let cornered = util::level(&weapon, "cornered_beast");
-    if cornered > 0 && low(host, me, 0.35) {
-        attack.bonus += 0.2 * cornered as f32;
+    if cornered > 0 && low(host, me, percent("cornered_beast", "below")) {
+        attack.bonus += percent("cornered_beast", "bonus") * cornered as f32;
         fx::on(host, me.id(), "cornered_beast");
     }
     Some(attack)
@@ -81,7 +85,7 @@ pub fn headhunter(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>, r
         return;
     };
     let level = util::held_level(host, killer, "headhunter");
-    if roll >= 0.05 * level as f32 {
+    if roll >= percent("headhunter", "chance") * level as f32 {
         return;
     }
     let Some(first) = event.drops.first().map(|d| d.position).or_else(|| {

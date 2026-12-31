@@ -32,10 +32,10 @@ pub fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
     (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
 }
 
-/// Deadeye: up to +15% per level, reached at 40 blocks, nothing under 10.
-pub fn deadeye_bonus(level: u32, blocks: f64) -> f32 {
+/// Deadeye: up to `percent` per level, reached at 40 blocks, nothing under 10.
+pub fn deadeye_bonus(level: u32, percent: i32, blocks: f64) -> f32 {
     let reach = ((blocks - 10.0) / 30.0).clamp(0.0, 1.0) as f32;
-    0.15 * level as f32 * reach
+    percent as f32 / 100.0 * level as f32 * reach
 }
 
 /// Turns `velocity` part of the way toward `target`, keeping its speed.
@@ -57,8 +57,8 @@ mod tests {
 
     #[test]
     fn deadeye_grows_with_range() {
-        assert_eq!(deadeye_bonus(3, 5.0), 0.0);
-        assert!((deadeye_bonus(3, 40.0) - 0.45).abs() < 1e-6);
+        assert_eq!(deadeye_bonus(3, 15, 5.0), 0.0);
+        assert!((deadeye_bonus(3, 15, 40.0) - 0.45).abs() < 1e-6);
     }
 
     #[test]

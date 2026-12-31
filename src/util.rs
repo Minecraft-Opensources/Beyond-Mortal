@@ -9,7 +9,7 @@ pub fn level(stack: &ItemStack, name: &str) -> u32 {
         .enchantments()
         .iter()
         .find(|(id, _)| id.strip_prefix(NS) == Some(name))
-        .map_or(0, |(_, level)| *level)
+        .map_or(0, |(_, level)| crate::config::effective(name, *level))
 }
 
 pub fn held(host: &dyn ServerHost, player: PlayerRef) -> Option<ItemStack> {
