@@ -100,6 +100,15 @@ def coded(key, name, items, slot, max_level=1, weight=2, primary=None):
 
 
 keys += [
+    coded("maelstrom", "Maelstrom", ["minecraft:trident"], "mainhand", 3),
+    coded("tidal_rush", "Tidal Rush", ["minecraft:trident"], "hand", 3),
+    coded("grapple", "Grapple", ["minecraft:fishing_rod"], "hand"),
+    coded("anglers_fortune", "Angler's Fortune", ["minecraft:fishing_rod"], "hand", 3),
+    coded("bulwark", "Bulwark", ["minecraft:shield"], "hand", 2),
+    coded("retaliation", "Retaliation", ["minecraft:shield"], "hand", 3),
+    coded("quake", "Quake", ["minecraft:mace"], "mainhand", 3),
+    coded("sky_step", "Sky Step", "foot_armor", "feet", weight=1),
+    coded("magnetism", "Magnetism", "leg_armor", "legs", 3),
     coded("haste", "Haste", "mining", "mainhand", 3),
     coded("earthshaker", "Earthshaker", f"#{NS}:diggers", "mainhand", weight=1),
     coded("dragons_breath_forge", "Dragon's Breath Forge", "#minecraft:pickaxes", "mainhand"),
@@ -254,12 +263,12 @@ save(f"{NS}/tags/enchantment/all.json", {"values": keys})
 # Where each book is common. It can still turn up in the other two, ten times more rarely.
 HOMES = {
     "overworld": ["motherlode", "lumberjacks_wrath", "earthshaker", "reapers_sweep", "sages_insight",
-                  "haste", "tidecaller", "windrunner", "moon_leap", "winters_bite", "bloodthirst", "arrow_storm",
+                  "maelstrom", "tidal_rush", "grapple", "anglers_fortune", "haste", "tidecaller", "windrunner", "moon_leap", "winters_bite", "bloodthirst", "arrow_storm",
                   "deadeye"],
     "nether": ["dragons_breath_forge", "serpents_kiss", "final_verdict", "headhunter", "cornered_beast",
-               "starburst", "titans_heart", "meteor_crash"],
+               "starburst", "titans_heart", "meteor_crash", "bulwark", "retaliation", "quake"],
     "end": ["void_pocket", "skyfall", "seekers_eye", "blink_shot", "skyhook", "owl_sight", "phantom_step",
-            "comet_wings", "soulbound"],
+            "comet_wings", "soulbound", "sky_step", "magnetism"],
 }
 assert sorted(sum(HOMES.values(), [])) == sorted(k.split(":")[1] for k in keys)
 for dimension in HOMES:

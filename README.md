@@ -1,6 +1,6 @@
 # Beyond Mortal
 
-30 new enchantments, 3 Limit Breaker cores and 36 achievements for [Horizon](https://github.com/horizon-rust/horizon) servers (the Rust rewrite of Minecraft Java Edition 26.4.1).
+39 new enchantments, 3 Limit Breaker cores and 44 achievements for [Horizon](https://github.com/horizon-rust/horizon) servers (the Rust rewrite of Minecraft Java Edition 26.4.1).
 
 It runs entirely on the server as a sandboxed WebAssembly mod. Players install nothing.
 

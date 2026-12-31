@@ -59,6 +59,8 @@ pub fn prepare(host: &mut dyn ServerHost, attacker: mod_api::PlayerRef, victim: 
 /// What each player wears that the damage hooks care about, by entity id.
 #[derive(Default)]
 pub struct Armor {
+    /// Shield enchantment levels (bulwark, retaliation) by entity id.
+    pub shields: HashMap<i32, (u32, u32)>,
     pub phantom: HashMap<i32, u32>,
     pub meteor: HashMap<i32, u32>,
     pub titan: HashSet<i32>,
@@ -67,6 +69,11 @@ pub struct Armor {
 
 impl Armor {
     pub fn note(&mut self, host: &dyn ServerHost, player: mod_api::PlayerRef, id: i32) {
+        let bulwark = crate::gear::in_hands(host, player, "shield", "bulwark");
+        let retaliation = crate::gear::in_hands(host, player, "shield", "retaliation");
+        if bulwark > 0 || retaliation > 0 {
+            self.shields.insert(id, (bulwark, retaliation));
+        }
         let phantom = util::worn_level(host, player, EquipmentSlot::Chest, "phantom_step");
         let meteor = util::worn_level(host, player, EquipmentSlot::Feet, "meteor_crash");
         if phantom > 0 {

@@ -4,9 +4,25 @@
 
 - **Motherlode and Earthshaker destroyed blocks the tool could not harvest**, dropping nothing (for example a whole diamond vein mined with a stone pickaxe). They now leave those blocks alone.
 
+## Ten new enchantments (39 in all)
+
+| Enchantment | On | What it does | Tested in game |
+|---|---|---|---|
+| Haste (I-III) | Mining tools | Haste while held | Haste III, gone after switching |
+| Maelstrom (I-III) | Trident | A hit pulls mobs in | A pig 5 blocks away was pulled in |
+| Tidal Rush (I-III) | Trident | Swim fast in water | Effect applied |
+| Grapple | Fishing rod | Reel yourself to your hook | Moved about 8 blocks |
+| Angler's Fortune (I-III) | Fishing rod | Second catch | Two fish from one catch |
+| Bulwark (I-II) | Shield | Throws attackers back | Zombie thrown back |
+| Retaliation (I-III) | Shield | Hurts blocked attackers | Zombie damaged |
+| Quake (I-III) | Mace | Launches nearby mobs | Pig launched |
+| Sky Step | Boots | Mid-air jump | Jump height 1.0 to 3.1 blocks |
+| Magnetism (I-III) | Leggings | Pulls dropped items | Item pulled from 5 blocks |
+
+Beyond Mortal now needs all 39, plus the cores and Battle Axe.
+
 ## Improved in 1.0.1
 
-- **New enchantment: Haste (I-III)** for mining tools: Haste while you hold the tool.
 - **Bow enchantments work with a bow or crossbow in the off hand.**
 - **Dragon's Breath Forge** turns every log and wood type to charcoal, and also dries sponges and pops chorus fruit.
 - **Reaper's Sweep** harvests cocoa (and replants it), melons and pumpkins.

@@ -38,6 +38,16 @@ const ABOUT: &[(&str, &str, &str)] = &[
     ("armor", "diamond_chestplate", "Worn and kept powers"),
     ("core", "nether_star", "Push past vanilla limits"),
     ("general", "comparator", "Effects and targeting"),
+    ("maelstrom", "trident", "A hit pulls nearby mobs in"),
+    ("tidal_rush", "prismarine_shard", "Swim fast while holding it"),
+    ("grapple", "fishing_rod", "Reel yourself to your hook"),
+    ("anglers_fortune", "cod", "A chance of a second catch"),
+    ("bulwark", "shield", "Blocking throws attackers back"),
+    ("retaliation", "cactus", "Blocking hurts the attacker"),
+    ("quake", "mace", "A smash launches nearby mobs"),
+    ("sky_step", "wind_charge", "One extra jump in mid-air"),
+    ("magnetism", "iron_ingot", "Pulls dropped items to you"),
+    ("gear", "trident", "Trident, rod, shield and mace"),
     ("haste", "golden_pickaxe", "Mine faster while you hold it"),
     ("motherlode", "diamond_ore", "Breaks a whole ore vein"),
     ("lumberjacks_wrath", "iron_axe", "Fells a whole natural tree"),
@@ -94,18 +104,12 @@ pub fn button(slot: usize, icon: &'static str, name: impl Into<String>, color: &
     }
 }
 
-/// Where each enchantment and core sits: one row per kind, so all are on one screen.
+/// Where each enchantment and core sits: kind after kind, all on one screen.
 pub fn layout() -> Vec<(usize, &'static Page)> {
-    ["mining", "combat", "bow", "armor", "core"]
+    ["mining", "combat", "bow", "armor", "gear", "core"]
         .iter()
+        .flat_map(|category| PAGES.iter().filter(move |p| p.category == *category))
         .enumerate()
-        .flat_map(|(row, category)| {
-            PAGES
-                .iter()
-                .filter(move |p| p.category == *category)
-                .enumerate()
-                .map(move |(i, p)| (row * 9 + i, p))
-        })
         .collect()
 }
 

@@ -1,0 +1,51 @@
+{
+  "display": {
+    "title": "Grapple",
+    "description": "Get Grapple",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "frame": "task"
+  },
+  "parent": "beyond_mortal:root",
+  "criteria": {
+    "enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "beyond_mortal:grapple"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "stored_enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:stored_enchantments": [
+                {
+                  "enchantments": "beyond_mortal:grapple"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "enchantments",
+      "stored_enchantments"
+    ]
+  ]
+}

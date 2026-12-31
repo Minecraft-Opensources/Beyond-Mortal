@@ -17,8 +17,9 @@ fn combat_count<'a>(enchantments: impl Iterator<Item = &'a str>) -> usize {
 }
 
 /// Advancement files, matching tools/gen_data.py.
-const OTHERS: [&str; 34] = [
+const OTHERS: [&str; 43] = [
     "battle_axe", "haste",
+    "maelstrom", "tidal_rush", "grapple", "anglers_fortune", "bulwark", "retaliation", "quake", "sky_step", "magnetism",
     "winters_bite", "serpents_kiss", "skyfall", "titans_heart", "moon_leap", "windrunner",
     "tidecaller", "owl_sight", "motherlode", "lumberjacks_wrath", "earthshaker",
     "dragons_breath_forge", "void_pocket", "reapers_sweep", "bloodthirst", "final_verdict",
@@ -47,6 +48,7 @@ pub fn check(host: &mut dyn ServerHost, player: PlayerRef) {
     }
     if let Some(id) = id("beyond_mortal") {
         player.award_advancement(host, &id, None);
+        crown::reward(host, player);
     }
 }
 

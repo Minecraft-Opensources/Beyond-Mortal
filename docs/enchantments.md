@@ -43,7 +43,7 @@ The bow can be in either hand.
 | Seeker's Eye | `seekers_eye` | I | Arrows curve toward mobs within 8 blocks | Glowing trail |
 | Arrow Storm | `arrow_storm` | I | Fires 4 extra arrows | Puffs, breeze |
 | Blink Shot | `blink_shot` | I | Teleports you to the arrow, 5 s cooldown | Portal burst, enderman |
-| Deadeye | `deadeye` | III | Up to +15% damage per level, from 10 to 40 blocks | Crit stars, ding |
+| Deadeye, Maelstrom, Tidal Rush, Grapple, Angler's Fortune | `deadeye` | III | Up to +15% damage per level, from 10 to 40 blocks | Crit stars, ding |
 | Skyhook | `skyhook` | III | Levitates the target for 1 / 1.5 / 2 s | Gust, wind charge |
 
 ## Armor
@@ -60,6 +60,27 @@ The bow can be in either hand.
 
 Meteor Crash reaches 2 blocks plus 1 per level and deals 2 damage per level. By default it and Seeker's Eye affect hostile mobs only, and it does not hurt players.
 
+## Trident, fishing rod, shield and mace
+
+| Enchantment | ID | Max | On | What it does |
+|---|---|---|---|---|
+| Maelstrom | `maelstrom` | III | Trident | A thrown hit on a creature pulls mobs within 4 + level blocks toward it |
+| Tidal Rush | `tidal_rush` | III | Trident | Dolphin's grace while you hold it in water |
+| Grapple | `grapple` | I | Fishing rod | Reeling in pulls you to a hook caught on a block or creature |
+| Angler's Fortune | `anglers_fortune` | III | Fishing rod | 15% per level for a second catch |
+| Bulwark | `bulwark` | II | Shield | A blocked attacker is thrown back |
+| Retaliation | `retaliation` | III | Shield | A blocked attacker takes 1 damage per level |
+| Quake | `quake` | III | Mace | Striking after a fall launches nearby mobs |
+
+Shields cannot be enchanted at the table; use books.
+
+## Movement and pickup
+
+| Enchantment | ID | Max | On | What it does |
+|---|---|---|---|---|
+| Sky Step | `sky_step` | I | Boots | Press jump again in mid-air for one extra jump |
+| Magnetism | `magnetism` | III | Leggings | Pulls dropped items within 3 + level blocks. Off while sneaking |
+
 ## Special
 
 | Enchantment | ID | Max | On | What it does | Effect |
@@ -73,7 +94,7 @@ Chest books are weighted by dimension: an enchantment is ten times as likely in 
 
 | Overworld | Nether | End |
 |---|---|---|
-| Haste, Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep, Sage's Insight, Tidecaller, Windrunner, Moon Leap, Winter's Bite, Bloodthirst, Arrow Storm, Deadeye | Dragon's Breath Forge, Serpent's Kiss, Final Verdict, Headhunter, Cornered Beast, Starburst, Titan's Heart, Meteor Crash | Void Pocket, Skyfall, Seeker's Eye, Blink Shot, Skyhook, Owl Sight, Phantom Step, Comet Wings, Soulbound |
+| Haste, Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep, Sage's Insight, Tidecaller, Windrunner, Moon Leap, Winter's Bite, Bloodthirst, Arrow Storm, Deadeye | Dragon's Breath Forge, Serpent's Kiss, Final Verdict, Headhunter, Cornered Beast, Starburst, Titan's Heart, Meteor Crash, Bulwark, Retaliation, Quake | Void Pocket, Skyfall, Seeker's Eye, Blink Shot, Skyhook, Owl Sight, Phantom Step, Comet Wings, Soulbound, Sky Step, Magnetism |
 
 ## Limit Breaker cores
 
