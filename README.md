@@ -4,7 +4,7 @@
 
 It runs entirely on the server as a sandboxed WebAssembly mod. Players install nothing.
 
-> **Status: early.** The mod builds, loads on a Horizon server and its enchantments can be applied. What they do in play has **not been tested yet**. See [what is verified](docs/development.md#what-is-verified).
+> **Status: beta testing.** The mod builds, loads on a Horizon server and its enchantments can be applied. What they do in play has **not been tested yet**. See [what is verified](docs/development.md#what-is-verified).
 
 ## Highlights
 

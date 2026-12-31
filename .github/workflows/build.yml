@@ -83,4 +83,6 @@ jobs:
           # 0.x versions are pre-releases.
           flags=""
           case "$GITHUB_REF_NAME" in v0.*) flags="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Beyond Mortal $GITHUB_REF_NAME" --generate-notes $flags
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Beyond Mortal $GITHUB_REF_NAME (beta testing)" \
+            --notes "Beta testing: what the enchantments do in play has not been tested yet. Built for Horizon nightly-2026-12-30 (66610a2). Please report problems in the issues." \
+            --generate-notes $flags
