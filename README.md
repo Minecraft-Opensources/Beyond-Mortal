@@ -14,9 +14,7 @@ It runs entirely on the server as a sandboxed WebAssembly mod. Players install n
 
 The operator settings menu (`/bm`):
 
-| Main menu | Category | One enchantment |
-|---|---|---|
-| ![Settings categories](docs/images/menu.png) | ![Sword and axe list](docs/images/combat.png) | ![Final Verdict settings](docs/images/page.png) |
+![The chest-style settings menu](docs/images/menu.png)
 
 ## Highlights
 
@@ -48,7 +46,7 @@ They appear in the enchanting table, villager trades and loot, like vanilla ones
 
 ## Settings
 
-Operators (permission level 2+) run `/beyondmortal` (or `/bm`) to open a menu in game. No client mod is needed.
+Operators (permission level 2+) run `/beyondmortal` (or `/bm`) to open a chest-style menu in game. No client mod is needed. Left-click an enchantment to turn it on or off, right-click it for its settings, and use the -1 and +1 buttons to change numbers (right-click steps by 10). Changes save at once.
 
 - Turn any enchantment or core on or off
 - Cap the highest working level of an enchantment

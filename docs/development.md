@@ -29,7 +29,7 @@ The package is `target/horizon-mod/beyond_mortal.hmod`.
 | `src/anvil.rs` | Cores |
 | `src/fx.rs` | Particles and sounds |
 | `src/awards.rs` | The final achievement |
-| `src/config.rs`, `menu.rs`, `admin.rs` | Settings and the in-game menu |
+| `src/config.rs`, `gui.rs`, `admin.rs` | Settings and the in-game menu |
 | `src/soulbound.rs` | Saved Soulbound items |
 
 `build --wasm` writes a `[wasm]` section into `horizon-mod.toml`. Do not commit it: a fresh checkout has no `mod.wasm`, so `check` would refuse the project. Run `git checkout horizon-mod.toml` after building.
@@ -42,7 +42,7 @@ On Horizon `nightly-2026-12-30-66610a2`:
 - The server starts with the mod and all 29 enchantments can be applied from the console
 - They are in the enchanting table, loot and trade tags
 
-Checked in game on v0.2.0: the settings menu opens, navigates and saves, and Motherlode mines a whole vein and awards its achievement.
+Checked in game on v0.2.0: the settings menu opens and responds to clicks, and Motherlode mines a whole vein and awards its achievement.
 
 **Not tested:** the other enchantments, most effects, core recipes and anvil results, the other achievements, and joining with an unmodded client.
 

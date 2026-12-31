@@ -6,7 +6,7 @@ mod bow;
 mod combat;
 mod config;
 mod fx;
-mod menu;
+mod gui;
 mod mining;
 mod search;
 mod soulbound;
@@ -20,8 +20,8 @@ use mod_api::{
     self, Hooks, AnvilUpdateEvent, AttackEntityEvent, BlockDropsEvent, BreakBlockEvent, EquipmentSlot,
     Flow, HostSide, LevelHost, LevelRandomHost, LivingDamagePostEvent,
     LivingDropsEvent, LivingIncomingDamageEvent, PlayerRespawnedEvent, ProjectileImpactEvent,
-    Identifier, ProjectileLaunchEvent, AnvilCraftPostEvent, LivingDeathEvent, Registrar, RegistrationContext, ServerHost, ServerTickEvent, ServerTickPhase, Command, CustomClickActionEvent, GetEnchantmentLevelEvent,
-    MobCategory, RegisterCommandsEvent, RunModCommandEvent, Tag,
+    Identifier, ProjectileLaunchEvent, AnvilCraftPostEvent, LivingDeathEvent, Registrar, RegistrationContext, ServerHost, ServerTickEvent, ServerTickPhase, Command, MenuClickedEvent, GetEnchantmentLevelEvent,
+    MobCategory, RegisterCommandsEvent, RunModCommandEvent,
 };
 
 /// World effects asked by hooks that cannot write, done on the next tick.
@@ -43,6 +43,8 @@ struct State {
     blink_ready: HashMap<u128, u64>,
     later: Vec<Later>,
     loaded: bool,
+    /// Open settings menus by player.
+    menus: HashMap<u128, admin::Open>,
     smelting: mining::Smelting,
     seed: u64,
 }
@@ -505,24 +507,28 @@ impl Hooks for Mod {
             return Flow::Continue;
         }
         if let Some(player) = host.acting_player() {
-            admin::show(host, player, "main");
+            if let Some(open) = admin::show(host, player, "main") {
+                self.state().menus.insert(player.uuid(), open);
+            }
         }
         Flow::Cancel
     }
 
-    fn custom_click_action(
-        &self,
-        host: &mut dyn ServerHost,
-        event: &mut CustomClickActionEvent<'_>,
-    ) -> Flow {
-        if !event.id.starts_with(util::NS) {
-            return Flow::Continue;
-        }
-        if let Some(player) = host.player(event.player) {
-            let payload: Option<&Tag> = event.payload;
-            admin::click(host, player, event.id, payload);
-        }
-        Flow::Cancel
+    fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
+        let open = self.state().menus.get(&event.uuid).copied();
+        // Only our own window; other mods' menus report here too.
+        let Some(open) = open.filter(|o| o.window == event.window) else {
+            return;
+        };
+        let Some(player) = host.player(event.uuid) else {
+            return;
+        };
+        let next = admin::click(host, player, open, event.slot, event.button);
+        let mut state = self.state();
+        match next {
+            Some(next) => state.menus.insert(event.uuid, next),
+            None => state.menus.remove(&event.uuid),
+        };
     }
 
     fn anvil_update(&self, _: HostSide, event: &mut AnvilUpdateEvent<'_>) -> Flow {
