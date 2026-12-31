@@ -1,0 +1,54 @@
+# Development
+
+## Requirements
+
+- Rust 1.95 or newer
+- Python 3 (only to regenerate data files)
+- The Horizon mod tool: `cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod`
+
+## Build
+
+```
+python tools/gen_data.py      # after changing enchantments, recipes or achievements
+cargo horizon-mod check       # fetches the SDK and type-checks
+cargo test
+cargo horizon-mod build --wasm
+```
+
+The package is `target/horizon-mod/beyond_mortal.hmod`.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `tools/gen_data.py` | Writes `data/`. Edit this, not the JSON |
+| `data/` | Enchantments, tags, recipes, achievements |
+| `src/lib.rs` | Hooks and per-tick work |
+| `src/mining.rs`, `search.rs` | Block-breaking enchantments |
+| `src/combat.rs`, `bow.rs` | Damage and arrow enchantments |
+| `src/anvil.rs` | Cores |
+| `src/fx.rs` | Particles and sounds |
+| `src/awards.rs` | The final achievement |
+
+## What is verified
+
+On Horizon `nightly-2026-12-30-66610a2`:
+
+- Unit tests for the vein, tree, 3x3 facing, range and anvil logic
+- The server starts with the mod and all 29 enchantments can be applied from the console
+- They are in the enchanting table, loot and trade tags
+
+**Not tested:** any behavior that needs a player, the effects, core recipes and anvil results, achievements, and joining with an unmodded client.
+
+The server logs `Couldn't load tag ... missing following references` while starting. The tags were correct once the server was running.
+
+## Known limits
+
+- Soulbound items are held in memory: a server restart while a player is on the death screen loses them.
+- A log build of the same wood touching a natural tree, with none of the blocks listed in the enchantment docs, would be felled with it.
+- Reaper's Sweep replants without using a seed.
+- Blink Shot can carry players past walls. Consider this on PvP servers.
+
+## Contributing
+
+Issues and pull requests are welcome. Say which Horizon build you used and what you did in game.

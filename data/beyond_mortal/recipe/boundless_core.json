@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:diamond_block",
+    "E": "minecraft:echo_shard",
+    "M": "minecraft:anvil"
+  },
+  "pattern": [
+    "CEC",
+    "EME",
+    "CEC"
+  ],
+  "result": {
+    "id": "minecraft:echo_shard",
+    "components": {
+      "minecraft:item_name": {
+        "text": "Boundless Core",
+        "color": "gold"
+      },
+      "minecraft:custom_data": {
+        "beyond_mortal": "boundless"
+      },
+      "minecraft:enchantment_glint_override": true
+    }
+  }
+}

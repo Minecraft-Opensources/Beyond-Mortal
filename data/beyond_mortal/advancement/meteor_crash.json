@@ -1,0 +1,51 @@
+{
+  "display": {
+    "title": "Meteor Crash",
+    "description": "Get Meteor Crash",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "frame": "task"
+  },
+  "parent": "beyond_mortal:root",
+  "criteria": {
+    "enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "beyond_mortal:meteor_crash"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "stored_enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:stored_enchantments": [
+                {
+                  "enchantments": "beyond_mortal:meteor_crash"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "enchantments",
+      "stored_enchantments"
+    ]
+  ]
+}

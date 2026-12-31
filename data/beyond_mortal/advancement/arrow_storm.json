@@ -1,0 +1,51 @@
+{
+  "display": {
+    "title": "Arrow Storm",
+    "description": "Get Arrow Storm",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "frame": "task"
+  },
+  "parent": "beyond_mortal:root",
+  "criteria": {
+    "enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "beyond_mortal:arrow_storm"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "stored_enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:stored_enchantments": [
+                {
+                  "enchantments": "beyond_mortal:arrow_storm"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "enchantments",
+      "stored_enchantments"
+    ]
+  ]
+}

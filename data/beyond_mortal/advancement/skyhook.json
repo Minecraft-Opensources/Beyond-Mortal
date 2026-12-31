@@ -1,0 +1,51 @@
+{
+  "display": {
+    "title": "Skyhook",
+    "description": "Get Skyhook",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "frame": "task"
+  },
+  "parent": "beyond_mortal:root",
+  "criteria": {
+    "enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "beyond_mortal:skyhook"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "stored_enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:stored_enchantments": [
+                {
+                  "enchantments": "beyond_mortal:skyhook"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "enchantments",
+      "stored_enchantments"
+    ]
+  ]
+}

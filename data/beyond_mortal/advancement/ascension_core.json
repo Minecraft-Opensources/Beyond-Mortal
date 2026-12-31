@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Ascension Core",
+    "description": "Craft the Ascension Core",
+    "icon": {
+      "id": "minecraft:echo_shard"
+    },
+    "frame": "goal"
+  },
+  "parent": "beyond_mortal:root",
+  "criteria": {
+    "core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:custom_data": "{beyond_mortal:\"ascension\"}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "core"
+    ]
+  ]
+}

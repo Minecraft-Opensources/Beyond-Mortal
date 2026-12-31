@@ -1,0 +1,17 @@
+{
+  "display": {
+    "title": "Beyond Mortal",
+    "description": "New powers await",
+    "icon": {
+      "id": "minecraft:enchanting_table"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/end",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

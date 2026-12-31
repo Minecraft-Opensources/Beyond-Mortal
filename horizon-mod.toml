@@ -1,0 +1,13 @@
+id = "beyond_mortal"
+name = "Beyond Mortal"
+version = "0.1.0"
+description = "New enchantments, Limit Breaker cores and achievements."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "server"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "fe5f11a10d5f7b0ef4a9396099e3477c49587adaeb72978f2a2a726f580c7a98405c2acdc70655a8c2e59da9ca2d46aa95fd6d578d6db12212f2f98939e52357"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

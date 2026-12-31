@@ -1,0 +1,44 @@
+# Beyond Mortal
+
+29 new enchantments, 3 Limit Breaker cores and 33 achievements for [Horizon](https://github.com/horizon-rust/horizon) servers (the Rust rewrite of Minecraft Java Edition 26.4.1).
+
+It runs entirely on the server as a sandboxed WebAssembly mod. Players install nothing.
+
+> **Status: early.** The mod builds, loads on a Horizon server and its enchantments can be applied. What they do in play has **not been tested yet**. See [what is verified](docs/development.md#what-is-verified).
+
+## Highlights
+
+- **Mining:** break whole ore veins, fell natural trees, dig 3x3, smelt drops
+- **Combat:** lifesteal, poison, lightning, mob heads
+- **Bows:** explosive, homing and teleporting arrows
+- **Armor:** extra hearts, dodge, ground-pound on landing
+- **Limit Breakers:** push enchantments to X, combine conflicting ones, remove "Too Expensive!"
+- **Feedback:** every enchantment shows built-in particles when it triggers
+
+Full list with numbers: [docs/enchantments.md](docs/enchantments.md).
+
+## Install on a server
+
+1. Build the package (see [docs/development.md](docs/development.md)).
+2. Copy `target/horizon-mod/beyond_mortal.hmod` into the server's `horizon-mods/` folder.
+3. Add the line `mod.beyond_mortal:true` to `horizon-mods.txt` in the server folder.
+4. Restart the server.
+
+Built against Horizon build `66610a2` (`nightly-2026-12-30`). Horizon changes quickly, so other builds may need an update.
+
+## Get the enchantments
+
+They appear in the enchanting table, villager trades and loot, like vanilla ones. Operators can also use:
+
+```
+/enchant @s beyond_mortal:motherlode
+```
+
+## Docs
+
+- [Enchantments, cores and achievements](docs/enchantments.md)
+- [Building, testing and project layout](docs/development.md)
+
+## License
+
+[MIT](LICENSE). The built package links Horizon's mod API, which is under Horizon's own license. Not affiliated with Mojang, Microsoft or the Horizon project.

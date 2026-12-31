@@ -1,0 +1,87 @@
+# Enchantments
+
+All use built-in Minecraft particles and sounds. Breaking enchantments (Motherlode, Lumberjack's Wrath, Earthshaker, Reaper's Sweep) are off while sneaking.
+
+## Mining and tools
+
+| Enchantment | ID | Max | On | What it does | Effect |
+|---|---|---|---|---|---|
+| Motherlode | `motherlode` | I | Pickaxe | Breaks up to 64 connected ores | Crit stars, amethyst chime, ore count |
+| Lumberjack's Wrath | `lumberjacks_wrath` | I | Axe | Fells up to 128 logs of a natural tree | Green sparkles, stripping sound |
+| Earthshaker | `earthshaker` | I | Pickaxe, shovel | Digs 3x3 | Dust, explosion |
+| Dragon's Breath Forge | `dragons_breath_forge` | I | Pickaxe | Smelts drops | Flames, furnace crackle |
+| Void Pocket | `void_pocket` | I | Mining tools | Drops go to the inventory | Portal specks, pickup |
+| Reaper's Sweep | `reapers_sweep` | I | Hoe | Harvests ripe crops in 5x5 and replants them | Green sparkles, planting |
+| Sage's Insight | `sages_insight` | III | Weapons, mining tools | 1.25x / 1.5x / 1.75x XP from mining and mobs | Glyphs, XP chime |
+
+Forge smelts raw iron, gold and copper, ancient debris, cobblestone, cobbled deepslate, sand, red sand, clay balls, netherrack, oak, spruce and birch logs, and cactus.
+
+Lumberjack's Wrath only fells logs with natural leaves, never goes below your cut, and leaves the tree alone if it touches planks, wooden stairs, slabs or fences, doors or beds.
+
+## Sword and axe
+
+| Enchantment | ID | Max | What it does | Effect |
+|---|---|---|---|---|
+| Bloodthirst | `bloodthirst` | III | Heals half a heart per level on hit | Hearts, drinking |
+| Winter's Bite | `winters_bite` | III | Slowness II for 2 / 3 / 4 s | Snowflakes, glass |
+| Serpent's Kiss | `serpents_kiss` | III | Poison for 3 / 5 / 7 s | Slime bits, spider |
+| Skyfall | `skyfall` | III | 5% per level to call lightning | Sparks, thunder |
+| Final Verdict | `final_verdict` | III | +20% damage per level to targets below 30% health | Damage hearts, anvil |
+| Headhunter | `headhunter` | III | 5% per level to drop the head | Souls, wither |
+| Cornered Beast | `cornered_beast` | III | +20% damage per level while you are below 35% health | Angry clouds, roar |
+
+Headhunter works on zombies, skeletons, wither skeletons, creepers, piglins and the ender dragon.
+
+## Bow and crossbow
+
+| Enchantment | ID | Max | What it does | Effect |
+|---|---|---|---|---|
+| Starburst | `starburst` | I | Arrows explode without breaking blocks. Not with Arrow Storm | Fireworks, blast |
+| Seeker's Eye | `seekers_eye` | I | Arrows curve toward mobs within 8 blocks | Glowing trail |
+| Arrow Storm | `arrow_storm` | I | Fires 4 extra arrows | Puffs, breeze |
+| Blink Shot | `blink_shot` | I | Teleports you to the arrow, 5 s cooldown | Portal burst, enderman |
+| Deadeye | `deadeye` | III | Up to +15% damage per level, from 10 to 40 blocks | Crit stars, ding |
+| Skyhook | `skyhook` | III | Levitates the target for 1 / 1.5 / 2 s | Gust, wind charge |
+
+## Armor
+
+| Enchantment | ID | Max | On | What it does | Effect |
+|---|---|---|---|---|---|
+| Owl Sight | `owl_sight` | I | Helmet | Night vision | Glow sparkles in the dark |
+| Tidecaller | `tidecaller` | I | Helmet | Water breathing | Nautilus symbols in water |
+| Titan's Heart | `titans_heart` | III | Chestplate | +2 hearts per level | Hearts, beacon, when hit |
+| Phantom Step | `phantom_step` | III | Chestplate | 5% per level to avoid damage | Smoke, phantom flap |
+| Moon Leap | `moon_leap` | II | Boots | Higher jumps, safer falls | White specks, rabbit hop |
+| Windrunner | `windrunner` | III | Leggings | +10% speed per level | Clouds while sprinting |
+| Meteor Crash | `meteor_crash` | III | Boots | A damaging fall sends a shockwave | Dust ring, explosion |
+
+Meteor Crash reaches 2 blocks plus 1 per level and deals 2 + 2 per level damage, to players too.
+
+## Special
+
+| Enchantment | ID | Max | On | What it does | Effect |
+|---|---|---|---|---|---|
+| Comet Wings | `comet_wings` | III | Elytra | Speed boost while gliding | Flames |
+| Soulbound | `soulbound` | I | Anything that can vanish | Kept on death | Totem sparks on respawn |
+
+## Limit Breaker cores
+
+Each is a marked Echo Shard. Craft it with four of the corner item and four Echo Shards:
+
+```
+corner  shard   corner
+shard   centre  shard
+corner  shard   corner
+```
+
+| Core | Centre | Corners | In an anvil with your item |
+|---|---|---|---|
+| Ascension | Nether Star | Netherite Ingot | Raises maxed enchantments by one level, up to X (30 levels) |
+| Paradox | Eye of Ender | Block of Amethyst | Marks the item so it can take conflicting enchantments (10 levels) |
+| Boundless | Anvil | Block of Diamond | Marks the item: anvil costs are capped at 39 levels (10 levels) |
+
+Ascension raises only Sharpness, Smite, Bane of Arthropods, Efficiency, Unbreaking, Power, the four Protections, Feather Falling, Density, Breach and Impaling. Fortune and Looting stay at III.
+
+## Achievements
+
+One per enchantment, one per core, and **Beyond Mortal**, granted when all the others are done.

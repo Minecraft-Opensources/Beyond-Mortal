@@ -1,0 +1,51 @@
+{
+  "display": {
+    "title": "Owl Sight",
+    "description": "Get Owl Sight",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "frame": "task"
+  },
+  "parent": "beyond_mortal:root",
+  "criteria": {
+    "enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "beyond_mortal:owl_sight"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "stored_enchantments": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:stored_enchantments": [
+                {
+                  "enchantments": "beyond_mortal:owl_sight"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "enchantments",
+      "stored_enchantments"
+    ]
+  ]
+}
