@@ -11,10 +11,10 @@ Numbers below are the defaults; operators can change them with `/beyondmortal`. 
 | Earthshaker | `earthshaker` | I | Pickaxe, shovel | Digs 3x3 | Dust, explosion |
 | Dragon's Breath Forge | `dragons_breath_forge` | I | Pickaxe | Smelts drops | Flames, furnace crackle |
 | Void Pocket | `void_pocket` | I | Mining tools | Drops go to the inventory | Portal specks, pickup |
-| Reaper's Sweep | `reapers_sweep` | I | Hoe | Harvests ripe crops in 5x5 and replants them | Green sparkles, planting |
+| Reaper's Sweep | `reapers_sweep` | I | Hoe | Harvests ripe crops, cocoa, melons and pumpkins in 5x5; replants crops and cocoa | Green sparkles, planting |
 | Sage's Insight | `sages_insight` | III | Weapons, mining tools | 1.25x / 1.5x / 1.75x XP from mining and mobs | Glyphs, XP chime |
 
-Forge smelts raw iron, gold and copper, ancient debris, cobblestone, cobbled deepslate, sand, red sand, clay balls, netherrack, oak, spruce and birch logs, and cactus.
+Forge smelts raw iron, gold and copper, ancient debris, cobblestone, cobbled deepslate, sand, red sand, clay balls, netherrack, every log and wood type, cactus, wet sponge and chorus fruit.
 
 Lumberjack's Wrath also clears the tree's leaves and mangrove roots (a setting). It only fells logs with natural leaves, never goes below your cut, and leaves the tree alone if it touches planks, wooden stairs, slabs or fences, doors or beds.
 
@@ -33,6 +33,8 @@ Lumberjack's Wrath also clears the tree's leaves and mangrove roots (a setting).
 Headhunter works on zombies, skeletons, wither skeletons, creepers, piglins and the ender dragon.
 
 ## Bow and crossbow
+
+The bow can be in either hand.
 
 | Enchantment | ID | Max | What it does | Effect |
 |---|---|---|---|---|

@@ -273,7 +273,7 @@ mod tests {
     #[test]
     fn every_screen_fits_and_its_items_parse() {
         let settings = names().into_iter().map(|n| (n, view(n)));
-        let guides = crate::guide::screens().into_iter().map(|n| (n, crate::guide::view(n, true)));
+        let guides = crate::guide::screens().into_iter().map(|n| (n, crate::guide::view(n, true, &[])));
         for (name, view) in settings.chain(guides) {
             assert!((1..=6).contains(&view.rows), "{name}");
             let mut used = HashSet::new();

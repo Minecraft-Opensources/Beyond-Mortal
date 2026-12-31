@@ -83,13 +83,19 @@ fn numeral(level: i32) -> &'static str {
     ["I", "II", "III"].get((level - 1).max(0) as usize).copied().unwrap_or("III")
 }
 
-fn entry(slot: usize, page: &'static Page) -> Button {
+fn entry(slot: usize, page: &'static Page, have: &[&str]) -> Button {
     let on = config::enabled(page.id);
     let (_, text) = about(page.id);
     let (fits, table) = goes_on(page.id);
     let max = if page.levels > 1 { config::get(page.id, "max_level") } else { 1 };
     let mut b = button(slot, icon_for(page, on), page.title, if on { "gold" } else { "gray" }, Action::Nothing);
     b.glint = on;
+    let collected = have.contains(&page.id);
+    if collected {
+        b.name = format!("\u{2714} {}", page.title);
+        b.color = "green";
+    }
+    b.lore.push(if collected { "Collected".into() } else { "Not collected yet".into() });
     b.lore.push(text.into());
     b.lore.extend(detail(page.id));
     b.lore.push(format!("Goes on: {fits}"));
@@ -131,12 +137,12 @@ fn with_footer(mut buttons: Vec<Button>, rows: u8, title: &str) -> View {
 }
 
 /// Every enchantment and core on one screen.
-fn main_view(operator: bool) -> View {
+fn main_view(operator: bool, have: &[&str]) -> View {
     let mut buttons: Vec<Button> = layout()
         .into_iter()
         .map(|(slot, p)| {
             if p.category != "core" {
-                return entry(slot, p);
+                return entry(slot, p, have);
             }
             let (icon, text) = about(p.id);
             link(slot, icon, p.title, text, RECIPES.iter().find(|r| r.1 == p.id).map_or(MAIN, |r| r.0))
@@ -144,7 +150,10 @@ fn main_view(operator: bool) -> View {
         .collect();
     buttons.push(link(45, "knowledge_book", "How to get enchantments", "Table, villagers, loot", GET));
     buttons.push(link(46, "netherite_helmet", "Achievements and crown", "The final reward", AWARDS));
-    buttons.push(info(49, "oak_sign", "Hover over an item", "yellow", &["to read about it"]));
+    let total = layout().iter().filter(|(_, p)| p.category != "core").count();
+    let got = layout().iter().filter(|(_, p)| have.contains(&p.id)).count();
+    let count = format!("Collected {got} of {total}");
+    buttons.push(info(49, "oak_sign", &count, "yellow", &["Hover over an item to read about it"]));
     buttons.push(button(53, "barrier", "Close", "red", Action::Close));
     if operator {
         let mut settings = link(52, "comparator", "Current settings", "Operators only", "main");
@@ -239,14 +248,15 @@ pub fn is_guide(screen: &str) -> bool {
     screen.starts_with(MAIN)
 }
 
-pub fn view(screen: &str, operator: bool) -> View {
+/// `have` holds the ids of the enchantments this player has collected.
+pub fn view(screen: &str, operator: bool, have: &[&str]) -> View {
     if let Some((_, core, centre, corner, edge)) = RECIPES.iter().find(|r| r.0 == screen) {
         return recipe_view(core, centre, corner, edge);
     }
     match screen {
         GET => get_view(),
         AWARDS => awards_view(),
-        _ => main_view(operator),
+        _ => main_view(operator, have),
     }
 }
 
@@ -283,7 +293,7 @@ mod tests {
 
     #[test]
     fn the_first_screen_shows_every_enchantment_and_core() {
-        let names: Vec<String> = view(MAIN, false).buttons.into_iter().map(|b| b.name).collect();
+        let names: Vec<String> = view(MAIN, false, &[]).buttons.into_iter().map(|b| b.name).collect();
         for p in PAGES.iter().filter(|p| p.category != "general") {
             assert!(names.iter().any(|n| n == p.title), "{}", p.id);
         }
@@ -310,8 +320,15 @@ mod tests {
     }
 
     #[test]
+    fn collected_enchantments_are_ticked_and_counted() {
+        let names: Vec<String> = view(MAIN, false, &["skyfall"]).buttons.into_iter().map(|b| b.name).collect();
+        assert!(names.iter().any(|n| n == "\u{2714} Skyfall"));
+        assert!(names.iter().any(|n| n == "Collected 1 of 29"));
+    }
+
+    #[test]
     fn only_operators_see_the_settings_button() {
-        let has = |op| view(MAIN, op).buttons.iter().any(|b| b.left == Action::Open("main"));
+        let has = |op| view(MAIN, op, &[]).buttons.iter().any(|b| b.left == Action::Open("main"));
         assert!(has(true) && !has(false));
     }
 }

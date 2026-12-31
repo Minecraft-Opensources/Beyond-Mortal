@@ -1,5 +1,5 @@
 //! Opening the menu, applying what an admin clicked and saving it.
-use mod_api::{ConfigPath, Host, ItemStack, MenuReplace, PlayerRef, ServerHost, Tag, Text};
+use mod_api::{ConfigPath, Identifier, Host, ItemStack, MenuReplace, PlayerRef, ServerHost, Tag, Text};
 
 use crate::gui::{self, Action, View};
 use crate::{config, guide};
@@ -42,9 +42,24 @@ fn operator(host: &dyn ServerHost, player: PlayerRef) -> bool {
     player.permission_level(host).is_some_and(|level| level >= LEVEL)
 }
 
-fn build(screen: &str, op: bool) -> View {
+/// The enchantments whose achievement this player has.
+fn collected(host: &mut dyn ServerHost, player: PlayerRef) -> Vec<&'static str> {
+    gui::layout()
+        .into_iter()
+        .filter(|(_, page)| page.category != "core")
+        .filter(|(_, page)| {
+            Identifier::parse(&format!("beyond_mortal:{}", page.id))
+                .ok()
+                .and_then(|id| player.advancement_progress(host, &id))
+                .is_some_and(|progress| progress.done)
+        })
+        .map(|(_, page)| page.id)
+        .collect()
+}
+
+fn build(screen: &str, op: bool, have: &[&str]) -> View {
     if guide::is_guide(screen) {
-        guide::view(screen, op)
+        guide::view(screen, op, have)
     } else {
         gui::view(screen)
     }
@@ -52,7 +67,9 @@ fn build(screen: &str, op: bool) -> View {
 
 /// Opens a screen in place of whatever menu the player has.
 pub fn show(host: &mut dyn ServerHost, player: PlayerRef, screen: &'static str) -> Option<Open> {
-    let view = build(screen, operator(host, player));
+    let op = operator(host, player);
+    let have = if guide::is_guide(screen) { collected(host, player) } else { Vec::new() };
+    let view = build(screen, op, &have);
     let slots = items(host, &view);
     let title = Text::literal(view.title.clone());
     let window = host
@@ -63,7 +80,7 @@ pub fn show(host: &mut dyn ServerHost, player: PlayerRef, screen: &'static str) 
 
 /// What the clicked slot of a screen does.
 fn action(screen: &str, op: bool, slot: i32, button: i32) -> Action {
-    build(screen, op)
+    build(screen, op, &[])
         .buttons
         .into_iter()
         .find(|b| i32::try_from(b.slot) == Ok(slot))

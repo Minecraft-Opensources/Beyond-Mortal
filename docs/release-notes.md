@@ -4,7 +4,14 @@
 
 - **Motherlode and Earthshaker destroyed blocks the tool could not harvest**, dropping nothing (for example a whole diamond vein mined with a stone pickaxe). They now leave those blocks alone.
 
-Tested in game: all 19 ores plain, with Silk Touch and with Fortune III; Dragon's Breath Forge on iron, gold, copper and ancient debris; the 64-ore limit, sneaking, weak and breaking tools, Void Pocket and creative mode. 75 of 75 cases passed (`tools/vein_test.py`).
+## Improved in 1.0.1
+
+- **Bow enchantments work with a bow or crossbow in the off hand.**
+- **Dragon's Breath Forge** turns every log and wood type to charcoal, and also dries sponges and pops chorus fruit.
+- **Reaper's Sweep** harvests cocoa (and replants it), melons and pumpkins.
+- **The guide shows your progress:** a tick on each enchantment you have collected, and a count.
+
+Tested in game: all 19 ores plain, with Silk Touch and with Fortune III; Forge on metals and on jungle, dark oak and cherry wood; cocoa and melons; an off-hand bow; the guide's count; the 64-ore limit, sneaking, weak and breaking tools. Not tested: pumpkins, sponges, chorus fruit, off-hand crossbows.
 
 Everything below describes the mod as a whole.
 

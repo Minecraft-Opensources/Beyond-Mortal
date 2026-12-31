@@ -29,7 +29,7 @@ const BUILT_TAGS: [&str; 6] = [
     "minecraft:doors",
     "minecraft:beds",
 ];
-const SMELTED: [(&str, &str); 14] = [
+const SMELTED: [(&str, &str); 13] = [
     ("raw_iron", "iron_ingot"),
     ("raw_gold", "gold_ingot"),
     ("raw_copper", "copper_ingot"),
@@ -40,10 +40,14 @@ const SMELTED: [(&str, &str); 14] = [
     ("red_sand", "glass"),
     ("clay_ball", "brick"),
     ("netherrack", "nether_brick"),
-    ("oak_log", "charcoal"),
-    ("spruce_log", "charcoal"),
-    ("birch_log", "charcoal"),
     ("cactus", "green_dye"),
+    ("wet_sponge", "sponge"),
+    ("chorus_fruit", "popped_chorus_fruit"),
+];
+
+/// Woods whose logs burn to charcoal, in all four forms.
+const WOODS: [&str; 9] = [
+    "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak",
 ];
 
 pub type Smelting = HashMap<ItemKey, ItemKey>;
@@ -53,9 +57,19 @@ pub fn smelting(host: &dyn ServerHost) -> Smelting {
         let id = Identifier::parse(&format!("minecraft:{name}")).ok()?;
         host.item_key(&id)
     };
+    let logs = WOODS.iter().flat_map(|wood| {
+        [
+            format!("{wood}_log"),
+            format!("{wood}_wood"),
+            format!("stripped_{wood}_log"),
+            format!("stripped_{wood}_wood"),
+        ]
+    });
     SMELTED
         .iter()
-        .filter_map(|(from, to)| Some((key(from)?, key(to)?)))
+        .map(|(from, to)| ((*from).to_owned(), *to))
+        .chain(logs.map(|log| (log, "charcoal")))
+        .filter_map(|(from, to)| Some((key(&from)?, key(to)?)))
         .collect()
 }
 
@@ -94,7 +108,12 @@ fn property(host: &dyn ServerHost, state: BlockState, name: &str) -> Option<Stri
 fn ripe(host: &dyn ServerHost, state: BlockState) -> bool {
     let age = property(host, state, "age");
     let is = |id| host.block_key(id) == Some(state.block());
-    if is("minecraft:beetroots") || is("minecraft:nether_wart") {
+    if is("minecraft:melon") || is("minecraft:pumpkin") {
+        // The fruit itself is the harvest; its stem stays.
+        true
+    } else if is("minecraft:cocoa") {
+        age.as_deref() == Some("2")
+    } else if is("minecraft:beetroots") || is("minecraft:nether_wart") {
         age.as_deref() == Some("3")
     } else {
         in_tag(host, state, "minecraft:crops") && age.as_deref() == Some("7")

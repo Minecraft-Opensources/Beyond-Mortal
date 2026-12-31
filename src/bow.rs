@@ -1,5 +1,5 @@
 //! Bow and crossbow enchantments, remembered per arrow from the moment it is shot.
-use mod_api::{PlayerRef, ServerHost};
+use mod_api::{EquipmentSlot, ItemStack, PlayerRef, ServerHost};
 
 use crate::util;
 
@@ -15,8 +15,18 @@ pub struct Shot {
     pub skyhook: bool,
 }
 
+/// The bow or crossbow that is shooting: the main hand's, else the off hand's.
+fn weapon(host: &dyn ServerHost, shooter: PlayerRef) -> Option<ItemStack> {
+    let is_bow = |s: &ItemStack| s.item().id(host).ends_with("bow");
+    util::held(host, shooter).filter(is_bow).or_else(|| {
+        host.living(shooter.entity())?
+            .equipment(host, EquipmentSlot::OffHand)
+            .filter(is_bow)
+    })
+}
+
 pub fn shot(host: &dyn ServerHost, shooter: PlayerRef) -> Option<Shot> {
-    let weapon = util::held(host, shooter)?;
+    let weapon = weapon(host, shooter)?;
     let shot = Shot {
         shooter: shooter.uuid(),
         from: shooter.entity().position(host)?,
