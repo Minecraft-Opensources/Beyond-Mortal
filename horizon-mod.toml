@@ -7,3 +7,4 @@ authors = []
 api = "0.2"
 side = "server"
 capabilities = ["registries"]
+

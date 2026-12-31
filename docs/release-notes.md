@@ -9,7 +9,7 @@
 - **Bow enchantments work with a bow or crossbow in the off hand.**
 - **Dragon's Breath Forge** turns every log and wood type to charcoal, and also dries sponges and pops chorus fruit.
 - **Reaper's Sweep** harvests cocoa (and replants it), melons and pumpkins.
-- **The guide shows your progress:** a tick on each enchantment you have collected, and a count.
+- **The guide shows your progress:** each enchantment is a plain book until you collect it, then an enchanted book with a tick, and there is a count.
 
 Tested in game: all 19 ores plain, with Silk Touch and with Fortune III; Forge on metals and on jungle, dark oak and cherry wood; cocoa and melons; an off-hand bow; the guide's count; the 64-ore limit, sneaking, weak and breaking tools. Not tested: pumpkins, sponges, chorus fruit, off-hand crossbows.
 

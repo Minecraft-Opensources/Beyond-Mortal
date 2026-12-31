@@ -1,7 +1,7 @@
 //! The player guide: what each enchantment does, what it goes on and how to get it, the
 //! core recipes and the achievements. Open to everyone. No game calls, so it is unit tested.
 use crate::config::{self, Page};
-use crate::gui::{Action, Button, View, about, button, icon_for, layout};
+use crate::gui::{Action, Button, View, about, button, layout};
 
 pub const MAIN: &str = "guide";
 const GET: &str = "guide:get";
@@ -88,9 +88,15 @@ fn entry(slot: usize, page: &'static Page, have: &[&str]) -> Button {
     let (_, text) = about(page.id);
     let (fits, table) = goes_on(page.id);
     let max = if page.levels > 1 { config::get(page.id, "max_level") } else { 1 };
-    let mut b = button(slot, icon_for(page, on), page.title, if on { "gold" } else { "gray" }, Action::Nothing);
-    b.glint = on;
+    // A plain book until the player collects it, then an enchanted one. Grey when switched off.
     let collected = have.contains(&page.id);
+    let icon = match (on, collected) {
+        (false, _) => "gray_dye",
+        (true, true) => "enchanted_book",
+        (true, false) => "book",
+    };
+    let mut b = button(slot, icon, page.title, if on { "gold" } else { "gray" }, Action::Nothing);
+    b.glint = on && collected;
     if collected {
         b.name = format!("\u{2714} {}", page.title);
         b.color = "green";
@@ -324,6 +330,15 @@ mod tests {
         let names: Vec<String> = view(MAIN, false, &["skyfall"]).buttons.into_iter().map(|b| b.name).collect();
         assert!(names.iter().any(|n| n == "\u{2714} Skyfall"));
         assert!(names.iter().any(|n| n == "Collected 1 of 29"));
+    }
+
+    #[test]
+    fn a_book_turns_enchanted_once_collected() {
+        let icon = |have: &[&str]| {
+            view(MAIN, false, have).buttons.into_iter().find(|b| b.name.ends_with("Skyfall")).unwrap().icon
+        };
+        assert_eq!(icon(&[]), "book");
+        assert_eq!(icon(&["skyfall"]), "enchanted_book");
     }
 
     #[test]
