@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.motherlode",
-    "fallback": "Motherlode"
+    "text": "\u00a76Motherlode",
+    "color": "gold"
   },
   "supported_items": "#minecraft:pickaxes",
   "weight": 1,

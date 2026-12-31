@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "C": "minecraft:netherite_ingot",
-    "E": "minecraft:echo_shard",
+    "E": "minecraft:blaze_rod",
     "M": "minecraft:nether_star"
   },
   "pattern": [
@@ -15,9 +15,169 @@
     "id": "minecraft:echo_shard",
     "components": {
       "minecraft:item_name": {
-        "text": "Ascension Core",
-        "color": "light_purple"
+        "text": "",
+        "italic": false,
+        "extra": [
+          {
+            "text": "||",
+            "obfuscated": true,
+            "color": "#ff6ad5"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "A",
+            "color": "#ff6ad5"
+          },
+          {
+            "text": "s",
+            "color": "#f669d8"
+          },
+          {
+            "text": "c",
+            "color": "#ed68db"
+          },
+          {
+            "text": "e",
+            "color": "#e467df"
+          },
+          {
+            "text": "n",
+            "color": "#db66e2"
+          },
+          {
+            "text": "s",
+            "color": "#d265e5"
+          },
+          {
+            "text": "i",
+            "color": "#c964e8"
+          },
+          {
+            "text": "o",
+            "color": "#c062ec"
+          },
+          {
+            "text": "n",
+            "color": "#b761ef"
+          },
+          {
+            "text": " ",
+            "color": "#ae60f2"
+          },
+          {
+            "text": "C",
+            "color": "#a55ff5"
+          },
+          {
+            "text": "o",
+            "color": "#9c5ef9"
+          },
+          {
+            "text": "r",
+            "color": "#935dfc"
+          },
+          {
+            "text": "e",
+            "color": "#8a5cff"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "||",
+            "obfuscated": true,
+            "color": "#8a5cff"
+          }
+        ]
       },
+      "minecraft:lore": [
+        {
+          "text": "",
+          "italic": false,
+          "extra": [
+            {
+              "text": "||",
+              "obfuscated": true,
+              "color": "#ff6ad5"
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "L",
+              "color": "#ff6ad5"
+            },
+            {
+              "text": "i",
+              "color": "#f569d8"
+            },
+            {
+              "text": "m",
+              "color": "#ec68dc"
+            },
+            {
+              "text": "i",
+              "color": "#e266e0"
+            },
+            {
+              "text": "t",
+              "color": "#d865e3"
+            },
+            {
+              "text": " ",
+              "color": "#ce64e6"
+            },
+            {
+              "text": "B",
+              "color": "#c463ea"
+            },
+            {
+              "text": "r",
+              "color": "#bb62ee"
+            },
+            {
+              "text": "e",
+              "color": "#b161f1"
+            },
+            {
+              "text": "a",
+              "color": "#a760f4"
+            },
+            {
+              "text": "k",
+              "color": "#9e5ef8"
+            },
+            {
+              "text": "e",
+              "color": "#945dfc"
+            },
+            {
+              "text": "r",
+              "color": "#8a5cff"
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "||",
+              "obfuscated": true,
+              "color": "#8a5cff"
+            }
+          ]
+        },
+        {
+          "text": "Use in an anvil on maxed gear",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Raises its enchantments past the normal limit",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:custom_data": {
         "beyond_mortal": "ascension"
       },

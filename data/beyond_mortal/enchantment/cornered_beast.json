@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.cornered_beast",
-    "fallback": "Cornered Beast"
+    "text": "\u00a76Cornered Beast",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/weapon",
   "weight": 2,

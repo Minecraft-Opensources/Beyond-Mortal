@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.windrunner",
-    "fallback": "Windrunner"
+    "text": "\u00a76Windrunner",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/leg_armor",
   "weight": 2,
@@ -29,44 +29,6 @@
         },
         "id": "beyond_mortal:enchantment.windrunner",
         "operation": "add_multiplied_base"
-      }
-    ],
-    "minecraft:tick": [
-      {
-        "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:spawn_particles",
-              "particle": {
-                "type": "minecraft:cloud"
-              },
-              "horizontal_position": {
-                "type": "in_bounding_box"
-              },
-              "vertical_position": {
-                "type": "in_bounding_box"
-              },
-              "horizontal_velocity": {
-                "base": 0.0
-              },
-              "vertical_velocity": {
-                "base": 0.05
-              },
-              "speed": 0.1
-            }
-          ]
-        },
-        "requirements": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:flags": {
-              "is_sprinting": true
-            },
-            "minecraft:periodic_tick": 2
-          }
-        }
       }
     ]
   }

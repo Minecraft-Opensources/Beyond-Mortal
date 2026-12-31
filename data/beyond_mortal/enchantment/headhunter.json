@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.headhunter",
-    "fallback": "Headhunter"
+    "text": "\u00a76Headhunter",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/weapon",
   "weight": 2,

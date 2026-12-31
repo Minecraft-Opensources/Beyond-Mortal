@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.seekers_eye",
-    "fallback": "Seeker's Eye"
+    "text": "\u00a76Seeker's Eye",
+    "color": "gold"
   },
   "supported_items": [
     "minecraft:bow",

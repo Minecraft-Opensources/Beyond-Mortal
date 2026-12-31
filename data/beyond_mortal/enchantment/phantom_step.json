@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.phantom_step",
-    "fallback": "Phantom Step"
+    "text": "\u00a76Phantom Step",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/chest_armor",
   "weight": 1,

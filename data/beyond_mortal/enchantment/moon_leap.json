@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.moon_leap",
-    "fallback": "Moon Leap"
+    "text": "\u00a76Moon Leap",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/foot_armor",
   "weight": 2,
@@ -39,55 +39,6 @@
         },
         "id": "beyond_mortal:enchantment.moon_leap",
         "operation": "add_value"
-      }
-    ],
-    "minecraft:tick": [
-      {
-        "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:spawn_particles",
-              "particle": {
-                "type": "minecraft:end_rod"
-              },
-              "horizontal_position": {
-                "type": "in_bounding_box"
-              },
-              "vertical_position": {
-                "type": "in_bounding_box"
-              },
-              "horizontal_velocity": {
-                "base": 0.0
-              },
-              "vertical_velocity": {
-                "base": 0.05
-              },
-              "speed": 0.1
-            },
-            {
-              "type": "minecraft:play_sound",
-              "sound": "minecraft:entity.rabbit.jump",
-              "volume": 1.0,
-              "pitch": 1.0
-            }
-          ]
-        },
-        "requirements": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:flags": {
-              "is_on_ground": false
-            },
-            "minecraft:movement": {
-              "vertical_speed": {
-                "min": 4.0
-              }
-            },
-            "minecraft:periodic_tick": 3
-          }
-        }
       }
     ]
   }

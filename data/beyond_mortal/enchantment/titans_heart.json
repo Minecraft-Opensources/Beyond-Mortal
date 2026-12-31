@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.titans_heart",
-    "fallback": "Titan's Heart"
+    "text": "\u00a76Titan's Heart",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/chest_armor",
   "weight": 1,
@@ -29,42 +29,6 @@
         },
         "id": "beyond_mortal:enchantment.titans_heart",
         "operation": "add_value"
-      }
-    ],
-    "minecraft:post_attack": [
-      {
-        "enchanted": "victim",
-        "affected": "victim",
-        "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:spawn_particles",
-              "particle": {
-                "type": "minecraft:heart"
-              },
-              "horizontal_position": {
-                "type": "in_bounding_box"
-              },
-              "vertical_position": {
-                "type": "in_bounding_box"
-              },
-              "horizontal_velocity": {
-                "base": 0.0
-              },
-              "vertical_velocity": {
-                "base": 0.05
-              },
-              "speed": 0.1
-            },
-            {
-              "type": "minecraft:play_sound",
-              "sound": "minecraft:block.beacon.power_select",
-              "volume": 1.0,
-              "pitch": 1.0
-            }
-          ]
-        }
       }
     ]
   }

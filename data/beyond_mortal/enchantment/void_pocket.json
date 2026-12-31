@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.void_pocket",
-    "fallback": "Void Pocket"
+    "text": "\u00a76Void Pocket",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/mining",
   "weight": 2,

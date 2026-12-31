@@ -47,7 +47,10 @@ pub const CATEGORIES: [(&str, &str); 6] = [
 
 pub const PAGES: &[Page] = &[
     page("motherlode", "Motherlode", "mining", 1, &[field("limit", "Most ores", 64, 2, 256)]),
-    page("lumberjacks_wrath", "Lumberjack's Wrath", "mining", 1, &[field("limit", "Most logs", 128, 2, 512)]),
+    page("lumberjacks_wrath", "Lumberjack's Wrath", "mining", 1, &[
+        field("limit", "Most logs", 128, 2, 512),
+        field("leaves", "Clears the tree's leaves and roots", 1, 0, 1),
+    ]),
     page("earthshaker", "Earthshaker", "mining", 1, &[field("radius", "Radius (1 = 3x3)", 1, 1, 3)]),
     page("dragons_breath_forge", "Dragon's Breath Forge", "mining", 1, &[]),
     page("void_pocket", "Void Pocket", "mining", 1, &[]),
@@ -56,7 +59,7 @@ pub const PAGES: &[Page] = &[
     page("bloodthirst", "Bloodthirst", "combat", 3, &[field("heal", "Half hearts healed per level", 1, 1, 10)]),
     page("winters_bite", "Winter's Bite", "combat", 3, &[]),
     page("serpents_kiss", "Serpent's Kiss", "combat", 3, &[]),
-    page("skyfall", "Skyfall", "combat", 3, &[]),
+    page("skyfall", "Skyfall", "combat", 3, &[field("chance", "Lightning chance % per level", 5, 1, 33)]),
     page("final_verdict", "Final Verdict", "combat", 3, &[
         field("bonus", "Extra damage % per level", 20, 1, 100),
         field("below", "Target health below %", 30, 1, 100),
@@ -96,6 +99,8 @@ pub const PAGES: &[Page] = &[
     ]),
     page("general", "General", "general", 0, &[
         field("effects", "Particles and sounds", 1, 0, 1),
+        field("cape", "Mortal's Crown red cape", 1, 0, 1),
+        field("battle_axe", "Combat enchantments for the Battle Axe achievement", 3, 1, 8),
         field("hostile_only", "Homing and shockwave hit hostile mobs only", 1, 0, 1),
     ]),
 ];

@@ -16,7 +16,7 @@ Numbers below are the defaults; operators can change them with `/beyondmortal`. 
 
 Forge smelts raw iron, gold and copper, ancient debris, cobblestone, cobbled deepslate, sand, red sand, clay balls, netherrack, oak, spruce and birch logs, and cactus.
 
-Lumberjack's Wrath only fells logs with natural leaves, never goes below your cut, and leaves the tree alone if it touches planks, wooden stairs, slabs or fences, doors or beds.
+Lumberjack's Wrath also clears the tree's leaves and mangrove roots (a setting). It only fells logs with natural leaves, never goes below your cut, and leaves the tree alone if it touches planks, wooden stairs, slabs or fences, doors or beds.
 
 ## Sword and axe
 
@@ -25,7 +25,7 @@ Lumberjack's Wrath only fells logs with natural leaves, never goes below your cu
 | Bloodthirst | `bloodthirst` | III | Heals half a heart per level on hit | Hearts, drinking |
 | Winter's Bite | `winters_bite` | III | Slowness II for 2 / 3 / 4 s | Snowflakes, glass |
 | Serpent's Kiss | `serpents_kiss` | III | Poison for 3 / 5 / 7 s | Slime bits, spider |
-| Skyfall | `skyfall` | III | 5% per level to call lightning | Sparks, thunder |
+| Skyfall | `skyfall` | III | Swords and axes. 5% per level to call lightning | Sparks, thunder |
 | Final Verdict | `final_verdict` | III | +20% damage per level to targets below 30% health | Damage hearts, anvil |
 | Headhunter | `headhunter` | III | 5% per level to drop the head | Souls, wither |
 | Cornered Beast | `cornered_beast` | III | +20% damage per level while you are below 35% health | Angry clouds, roar |
@@ -66,22 +66,29 @@ Meteor Crash reaches 2 blocks plus 1 per level and deals 2 damage per level. By 
 
 ## Limit Breaker cores
 
-Each is a marked Echo Shard. Craft it with four of the corner item and four Echo Shards:
+Each is a marked Echo Shard. In a crafting table, put the centre item in the middle, four of the corner item in the corners and four of the edge item on the sides:
 
 ```
-corner  shard   corner
-shard   centre  shard
-corner  shard   corner
+corner  edge    corner
+edge    centre  edge
+corner  edge    corner
 ```
 
-| Core | Centre | Corners | In an anvil with your item |
-|---|---|---|---|
-| Ascension | Nether Star | Netherite Ingot | Raises maxed enchantments by one level, up to X (30 levels) |
-| Paradox | Eye of Ender | Block of Amethyst | Marks the item so it can take conflicting enchantments (10 levels) |
-| Boundless | Anvil | Block of Diamond | Marks the item: anvil costs are capped at 39 levels (10 levels) |
+| Core | Centre | Corners | Edges | In an anvil with your item |
+|---|---|---|---|---|
+| Ascension | Nether Star | Netherite Ingot | Blaze Rod | Raises maxed enchantments by one level, up to X (30 levels) |
+| Paradox | Eye of Ender | Block of Amethyst | Echo Shard | Marks the item so it can take conflicting enchantments (10 levels) |
+| Boundless | Anvil | Block of Diamond | Block of Emerald | Marks the item: anvil costs are capped at 39 levels (10 levels) |
 
 Ascension raises only Sharpness, Smite, Bane of Arthropods, Efficiency, Unbreaking, Power, the four Protections, Feather Falling, Density, Breach and Impaling. Fortune and Looting stay at III.
 
 ## Achievements
 
-One per enchantment, one per core, and **Beyond Mortal**, granted when all the others are done.
+One per enchantment and one per core, plus:
+
+- **Battle Axe:** hold an axe with 3 combat enchantments (the number is a setting).
+- **Beyond Mortal:** earn all the others.
+
+## Mortal's Crown
+
+The reward for Beyond Mortal: a netherite helmet given once per player per world and announced to the server. While worn it shows a gold ring and a red cape of particles that hangs, streams back when you run and flares when you fall. The cape can be switched off in the settings.

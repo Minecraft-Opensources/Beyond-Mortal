@@ -2,9 +2,9 @@
 use mod_api::{ConfigPath, Host, ItemStack, MenuReplace, PlayerRef, ServerHost, Tag, Text};
 
 use crate::gui::{self, Action, View};
-use crate::config;
+use crate::{config, guide};
 
-/// Operators only (game masters and above).
+/// Settings are for operators only (game masters and above).
 pub const LEVEL: u8 = 2;
 
 fn file() -> Option<ConfigPath> {
@@ -38,9 +38,21 @@ fn items(host: &dyn ServerHost, view: &View) -> Vec<Option<ItemStack>> {
     slots
 }
 
+fn operator(host: &dyn ServerHost, player: PlayerRef) -> bool {
+    player.permission_level(host).is_some_and(|level| level >= LEVEL)
+}
+
+fn build(screen: &str, op: bool) -> View {
+    if guide::is_guide(screen) {
+        guide::view(screen, op)
+    } else {
+        gui::view(screen)
+    }
+}
+
 /// Opens a screen in place of whatever menu the player has.
 pub fn show(host: &mut dyn ServerHost, player: PlayerRef, screen: &'static str) -> Option<Open> {
-    let view = gui::view(screen);
+    let view = build(screen, operator(host, player));
     let slots = items(host, &view);
     let title = Text::literal(view.title.clone());
     let window = host
@@ -50,8 +62,8 @@ pub fn show(host: &mut dyn ServerHost, player: PlayerRef, screen: &'static str) 
 }
 
 /// What the clicked slot of a screen does.
-fn action(screen: &str, slot: i32, button: i32) -> Action {
-    gui::view(screen)
+fn action(screen: &str, op: bool, slot: i32, button: i32) -> Action {
+    build(screen, op)
         .buttons
         .into_iter()
         .find(|b| i32::try_from(b.slot) == Ok(slot))
@@ -59,18 +71,22 @@ fn action(screen: &str, slot: i32, button: i32) -> Action {
 }
 
 /// Handles a click and returns the menu the player now has, None once closed.
-/// The permission is checked every time, as an operator can be demoted with the menu open.
+/// The permission is checked on every settings click, as an operator can be demoted with
+/// the menu open.
 pub fn click(host: &mut dyn ServerHost, player: PlayerRef, open: Open, slot: i32, button: i32) -> Option<Open> {
-    if player.permission_level(host).is_none_or(|level| level < LEVEL) {
+    let op = operator(host, player);
+    if !op && !guide::is_guide(open.screen) {
         host.close_menu(player.uuid());
         return None;
     }
-    match action(open.screen, slot, button) {
+    match action(open.screen, op, slot, button) {
         Action::Nothing => return Some(open),
         Action::Close => {
             host.close_menu(player.uuid());
             return None;
         }
+        // The guide leads to the settings only for operators.
+        Action::Open(screen) if !op && !guide::is_guide(screen) => return Some(open),
         Action::Open(screen) => return show(host, player, screen),
         Action::Toggle(page) => {
             config::set(page, "enabled", i32::from(!config::enabled(page)));

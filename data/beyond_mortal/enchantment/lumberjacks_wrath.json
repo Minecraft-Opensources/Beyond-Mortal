@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.lumberjacks_wrath",
-    "fallback": "Lumberjack's Wrath"
+    "text": "\u00a76Lumberjack's Wrath",
+    "color": "gold"
   },
   "supported_items": "#minecraft:axes",
   "weight": 1,

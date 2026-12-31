@@ -12,6 +12,7 @@ pub struct Shot {
     pub blink: bool,
     pub deadeye: u32,
     pub storm: bool,
+    pub skyhook: bool,
 }
 
 pub fn shot(host: &dyn ServerHost, shooter: PlayerRef) -> Option<Shot> {
@@ -24,8 +25,9 @@ pub fn shot(host: &dyn ServerHost, shooter: PlayerRef) -> Option<Shot> {
         blink: util::level(&weapon, "blink_shot") > 0,
         deadeye: util::level(&weapon, "deadeye"),
         storm: util::level(&weapon, "arrow_storm") > 0,
+        skyhook: util::level(&weapon, "skyhook") > 0,
     };
-    (shot.starburst || shot.seeker || shot.blink || shot.deadeye > 0 || shot.storm).then_some(shot)
+    (shot.starburst || shot.seeker || shot.blink || shot.deadeye > 0 || shot.storm || shot.skyhook).then_some(shot)
 }
 
 pub fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
@@ -45,8 +47,11 @@ pub fn steer(velocity: [f64; 3], from: [f64; 3], target: [f64; 3]) -> [f64; 3] {
     if speed < 0.1 || gap < 0.5 {
         return velocity;
     }
-    let mixed: [f64; 3] =
-        std::array::from_fn(|i| velocity[i] / speed * 0.75 + (target[i] - from[i]) / gap * 0.25);
+    // Turn harder the closer it is, so a fast arrow does not fly past.
+    let pull = (speed / gap).clamp(0.25, 1.0);
+    let mixed: [f64; 3] = std::array::from_fn(|i| {
+        velocity[i] / speed * (1.0 - pull) + (target[i] - from[i]) / gap * pull
+    });
     let length = distance(mixed, [0.0; 3]).max(1e-6);
     std::array::from_fn(|i| mixed[i] / length * speed)
 }
@@ -59,6 +64,12 @@ mod tests {
     fn deadeye_grows_with_range() {
         assert_eq!(deadeye_bonus(3, 15, 5.0), 0.0);
         assert!((deadeye_bonus(3, 15, 40.0) - 0.45).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_close_arrow_turns_straight_to_the_target() {
+        let v = steer([3.0, 0.0, 0.0], [0.0; 3], [0.0, 0.0, 2.0]);
+        assert!(v[0].abs() < 1e-9 && (v[2] - 3.0).abs() < 1e-9);
     }
 
     #[test]

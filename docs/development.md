@@ -28,25 +28,19 @@ The package is `target/horizon-mod/beyond_mortal.hmod`.
 | `src/combat.rs`, `bow.rs` | Damage and arrow enchantments |
 | `src/anvil.rs` | Cores |
 | `src/fx.rs` | Particles and sounds |
-| `src/awards.rs` | The final achievement |
-| `src/config.rs`, `gui.rs`, `admin.rs` | Settings and the in-game menu |
+| `src/awards.rs`, `crown.rs` | Battle Axe, Beyond Mortal and Mortal's Crown |
+| `src/config.rs`, `gui.rs`, `guide.rs`, `admin.rs` | Settings, the player guide and their menus |
 | `src/soulbound.rs` | Saved Soulbound items |
 
 `build --wasm` writes a `[wasm]` section into `horizon-mod.toml`. Do not commit it: a fresh checkout has no `mod.wasm`, so `check` would refuse the project. Run `git checkout horizon-mod.toml` after building.
 
 ## What is verified
 
-On Horizon `nightly-2026-12-30-66610a2`:
+On Horizon `nightly-2026-12-30-66610a2`: unit tests (`cargo test`), and `tools/ingame_test.py`, which plays one scenario for each enchantment, core, achievement rule and tree type in a running game. Details per feature are in the [release notes](release-notes.md).
 
-- Unit tests for the vein, tree, 3x3 facing, range and anvil logic
-- The server starts with the mod and all 29 enchantments can be applied from the console
-- They are in the enchanting table, loot and trade tags
+**Not tested:** enchanting table, villager and loot sources; crafting the cores; combining books after Paradox; the Boundless cost cap; crossbows; unmodded and Fabric clients; several players at once; each menu setting; Soulbound across a restart.
 
-Checked in game on v0.2.0: the settings menu opens and responds to clicks, and Motherlode mines a whole vein and awards its achievement.
-
-**Not tested:** the other enchantments, most effects, core recipes and anvil results, the other achievements, and joining with an unmodded client.
-
-The server logs `Couldn't load tag ... missing following references` while starting. The tags were correct once the server was running.
+The server logs `Couldn't load tag ... missing following references` while starting. The tags are correct once it is running.
 
 ## Known limits
 
@@ -66,6 +60,7 @@ GitHub Actions ([build.yml](../.github/workflows/build.yml)) tests and builds ev
 To publish a release:
 
 1. Set `version` in `horizon-mod.toml` and `Cargo.toml`, build once so `Cargo.lock` follows, and commit.
-2. Tag that commit and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
+2. Update `docs/release-notes.md`, including the tag in its image links.
+3. Tag that commit and push the tag: `git tag v1.0.0 && git push origin v1.0.0`.
 
-The workflow checks that the tag matches the version, then attaches `beyond_mortal.hmod` and its SHA-256 to a GitHub release. Versions starting with `0.` are marked as pre-releases.
+The workflow checks that the tag matches the version, then attaches `beyond_mortal.hmod`, its SHA-256 and the screenshots to a GitHub release. Versions starting with `0.` are marked as pre-releases.

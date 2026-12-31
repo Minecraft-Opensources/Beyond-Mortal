@@ -1,0 +1,21 @@
+{
+  "display": {
+    "title": "Battle Axe",
+    "description": "Put several combat enchantments on an axe",
+    "icon": {
+      "id": "minecraft:netherite_axe"
+    },
+    "frame": "goal"
+  },
+  "parent": "beyond_mortal:root",
+  "criteria": {
+    "axe": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "axe"
+    ]
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.dragons_breath_forge",
-    "fallback": "Dragon's Breath Forge"
+    "text": "\u00a76Dragon's Breath Forge",
+    "color": "gold"
   },
   "supported_items": "#minecraft:pickaxes",
   "weight": 2,

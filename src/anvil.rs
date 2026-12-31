@@ -8,6 +8,7 @@ use crate::config;
 const CUSTOM: &str = "minecraft:custom_data";
 const STORED: &str = "minecraft:stored_enchantments";
 const OWN: &str = "minecraft:enchantments";
+const LORE: &str = "minecraft:lore";
 
 /// Vanilla maximum levels of the enchantments the Ascension Core may raise. Fortune and
 /// Looting are left out on purpose.
@@ -59,9 +60,69 @@ fn with_mark(stack: &ItemStack, mark: &str) -> Option<ItemStack> {
     let mut data = custom(stack);
     data.insert(mark.into(), Tag::Byte(1));
     patch.insert(CUSTOM.into(), Tag::Compound(data));
+    // The shimmer, also on an item with no enchantments.
+    patch.insert("minecraft:enchantment_glint_override".into(), Tag::Byte(1));
     let mut out = stack.clone();
     out.set_components(patch).ok()?;
-    Some(out)
+    described(out, mark.trim_start_matches("bm_"))
+}
+
+/// What gear says after a core: its name, gradient ends and what it now does.
+const LORE_LINES: [(&str, &str, u32, u32, &str); 3] = [
+    ("ascension", "Ascended", 0xff6ad5, 0x8a5cff, "Raised past the normal limit"),
+    ("paradox", "Paradox", 0x4df3ff, 0x3b7bff, "Accepts conflicting enchantments"),
+    ("boundless", "Boundless", 0xffe259, 0xff8a00, "Never Too Expensive in the anvil"),
+];
+
+/// A colour gradient between two animated (obfuscated) sparkles, as tools/gen_data.py writes.
+pub fn shimmer(text: &str, start: u32, end: u32) -> String {
+    let last = text.chars().count().saturating_sub(1).max(1) as f32;
+    let mix = |i: usize| {
+        let t = i as f32 / last;
+        let [r, g, b] = [16, 8, 0].map(|shift| {
+            let (a, b) = ((start >> shift & 255) as f32, (end >> shift & 255) as f32);
+            (a * (1.0 - t) + b * t).round() as u8
+        });
+        format!("#{r:02x}{g:02x}{b:02x}")
+    };
+    let sparkle = |color: String| format!(r#"{{text:"||",obfuscated:true,color:"{color}"}}"#);
+    let letters: String = text
+        .chars()
+        .enumerate()
+        .map(|(i, c)| format!(r#"{{text:"{c}",color:"{}"}},"#, mix(i)))
+        .collect();
+    format!(
+        r#"{{text:"",italic:false,extra:[{},{{text:" "}},{letters}{{text:" "}},{}]}}"#,
+        sparkle(mix(0)),
+        sparkle(mix(text.chars().count().saturating_sub(1)))
+    )
+}
+
+/// The item's lore with the core's two lines added, once.
+fn add_lore(old: Option<&Tag>, core: &str) -> Option<Tag> {
+    let (_, name, start, end, text) = LORE_LINES.iter().find(|l| l.0 == core)?;
+    let old = old.map(mod_api::to_snbt).unwrap_or_default();
+    if old.contains(text) {
+        return mod_api::parse_snbt(&old).ok();
+    }
+    let lines = format!(
+        r#"{},{{text:"{text}",color:"gray",italic:false}}"#,
+        shimmer(name, *start, *end)
+    );
+    let all = match old.strip_suffix(']') {
+        Some(rest) if rest.len() > 1 => format!("{rest},{lines}]"),
+        _ => format!("[{lines}]"),
+    };
+    mod_api::parse_snbt(&all).ok()
+}
+
+/// `stack` with the core's lines in its details.
+fn described(mut stack: ItemStack, core: &str) -> Option<ItemStack> {
+    let mut patch = components(&stack);
+    let lore = add_lore(patch.get(&LORE.into()), core)?;
+    patch.insert(LORE.into(), lore);
+    stack.set_components(patch).ok()?;
+    Some(stack)
 }
 
 fn with_enchantments(
@@ -130,6 +191,7 @@ pub fn update(event: &mut AnvilUpdateEvent<'_>) {
         Some("ascension") => ascend(&mut levels, config::get("ascension", "max") as u32)
             .then(|| with_enchantments(&left, component, &levels))
             .flatten()
+            .and_then(|out| described(out, "ascension"))
             .map(|out| (out, config::get("ascension", "cost"))),
         Some(name @ ("paradox" | "boundless")) => {
             let mark = format!("bm_{name}");
@@ -185,6 +247,15 @@ mod tests {
         assert!(ascend(&mut l, 10));
         assert_eq!(l["minecraft:sharpness"], 6);
         assert_eq!(l["minecraft:efficiency"], 4);
+    }
+
+    #[test]
+    fn core_lore_is_added_once_and_keeps_the_rest() {
+        let first = add_lore(None, "paradox").unwrap();
+        let both = add_lore(Some(&first), "boundless").unwrap();
+        let again = mod_api::to_snbt(&add_lore(Some(&both), "boundless").unwrap());
+        assert!(again.contains("conflicting enchantments") && again.contains("Never Too Expensive"), "{again}");
+        assert_eq!(again.matches("Never Too Expensive").count(), 1, "{again}");
     }
 
     #[test]

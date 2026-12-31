@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.tidecaller",
-    "fallback": "Tidecaller"
+    "text": "\u00a76Tidecaller",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/head_armor",
   "weight": 1,
@@ -18,63 +18,5 @@
   "slots": [
     "head"
   ],
-  "effects": {
-    "minecraft:tick": [
-      {
-        "effect": {
-          "type": "minecraft:apply_mob_effect",
-          "to_apply": "minecraft:water_breathing",
-          "min_duration": 15.0,
-          "max_duration": 15.0,
-          "min_amplifier": 0,
-          "max_amplifier": 0
-        },
-        "requirements": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:periodic_tick": 20
-          }
-        }
-      },
-      {
-        "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:spawn_particles",
-              "particle": {
-                "type": "minecraft:nautilus"
-              },
-              "horizontal_position": {
-                "type": "in_bounding_box"
-              },
-              "vertical_position": {
-                "type": "in_bounding_box"
-              },
-              "horizontal_velocity": {
-                "base": 0.0
-              },
-              "vertical_velocity": {
-                "base": 0.05
-              },
-              "speed": 0.1
-            }
-          ]
-        },
-        "requirements": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "fluid": {
-                "fluids": "#minecraft:water"
-              }
-            },
-            "minecraft:periodic_tick": 10
-          }
-        }
-      }
-    ]
-  }
+  "effects": {}
 }

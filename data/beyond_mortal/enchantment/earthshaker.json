@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.earthshaker",
-    "fallback": "Earthshaker"
+    "text": "\u00a76Earthshaker",
+    "color": "gold"
   },
   "supported_items": "#beyond_mortal:diggers",
   "weight": 1,

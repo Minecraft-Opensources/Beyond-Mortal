@@ -72,14 +72,14 @@ const ABOUT: &[(&str, &str, &str)] = &[
     ("boundless", "anvil", "No more 'Too Expensive!'"),
 ];
 
-fn about(id: &str) -> (&'static str, &'static str) {
+pub fn about(id: &str) -> (&'static str, &'static str) {
     ABOUT
         .iter()
         .find(|a| a.0 == id)
         .map_or(("paper", ""), |a| (a.1, a.2))
 }
 
-fn button(slot: usize, icon: &'static str, name: impl Into<String>, color: &'static str, action: Action) -> Button {
+pub fn button(slot: usize, icon: &'static str, name: impl Into<String>, color: &'static str, action: Action) -> Button {
     Button {
         slot,
         icon,
@@ -236,8 +236,9 @@ mod tests {
 
     #[test]
     fn every_screen_fits_and_its_items_parse() {
-        for name in names() {
-            let view = view(name);
+        let settings = names().into_iter().map(|n| (n, view(n)));
+        let guides = crate::guide::screens().into_iter().map(|n| (n, crate::guide::view(n, true)));
+        for (name, view) in settings.chain(guides) {
             assert!((1..=6).contains(&view.rows), "{name}");
             let mut used = HashSet::new();
             for b in &view.buttons {

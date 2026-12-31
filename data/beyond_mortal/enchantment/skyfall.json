@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.skyfall",
-    "fallback": "Skyfall"
+    "text": "\u00a76Skyfall",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/weapon",
   "weight": 1,
@@ -18,85 +18,6 @@
   "slots": [
     "mainhand"
   ],
-  "effects": {
-    "minecraft:post_attack": [
-      {
-        "enchanted": "attacker",
-        "affected": "victim",
-        "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:summon_entity",
-              "entity": "minecraft:lightning_bolt"
-            },
-            {
-              "type": "minecraft:play_sound",
-              "sound": "minecraft:item.trident.thunder",
-              "volume": 1.0,
-              "pitch": 1.0
-            }
-          ]
-        },
-        "requirements": {
-          "type": "minecraft:all_of",
-          "terms": [
-            {
-              "type": "minecraft:damage_source_properties",
-              "predicate": {
-                "is_direct": true
-              }
-            },
-            {
-              "type": "minecraft:random_chance",
-              "chance": {
-                "type": "minecraft:enchantment_level",
-                "amount": 0.05
-              }
-            }
-          ]
-        }
-      },
-      {
-        "enchanted": "attacker",
-        "affected": "victim",
-        "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:spawn_particles",
-              "particle": {
-                "type": "minecraft:electric_spark"
-              },
-              "horizontal_position": {
-                "type": "in_bounding_box"
-              },
-              "vertical_position": {
-                "type": "in_bounding_box"
-              },
-              "horizontal_velocity": {
-                "base": 0.0
-              },
-              "vertical_velocity": {
-                "base": 0.05
-              },
-              "speed": 0.1
-            }
-          ]
-        },
-        "requirements": {
-          "type": "minecraft:all_of",
-          "terms": [
-            {
-              "type": "minecraft:damage_source_properties",
-              "predicate": {
-                "is_direct": true
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "primary_items": "#minecraft:enchantable/melee_weapon"
+  "effects": {},
+  "primary_items": "#beyond_mortal:skyfall_items"
 }

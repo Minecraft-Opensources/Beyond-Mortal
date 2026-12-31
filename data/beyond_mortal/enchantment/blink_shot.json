@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.blink_shot",
-    "fallback": "Blink Shot"
+    "text": "\u00a76Blink Shot",
+    "color": "gold"
   },
   "supported_items": [
     "minecraft:bow",

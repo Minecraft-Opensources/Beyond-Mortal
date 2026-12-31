@@ -15,9 +15,161 @@
     "id": "minecraft:echo_shard",
     "components": {
       "minecraft:item_name": {
-        "text": "Paradox Core",
-        "color": "aqua"
+        "text": "",
+        "italic": false,
+        "extra": [
+          {
+            "text": "||",
+            "obfuscated": true,
+            "color": "#4df3ff"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "P",
+            "color": "#4df3ff"
+          },
+          {
+            "text": "a",
+            "color": "#4be8ff"
+          },
+          {
+            "text": "r",
+            "color": "#4addff"
+          },
+          {
+            "text": "a",
+            "color": "#48d2ff"
+          },
+          {
+            "text": "d",
+            "color": "#46c7ff"
+          },
+          {
+            "text": "o",
+            "color": "#45bcff"
+          },
+          {
+            "text": "x",
+            "color": "#43b2ff"
+          },
+          {
+            "text": " ",
+            "color": "#42a7ff"
+          },
+          {
+            "text": "C",
+            "color": "#409cff"
+          },
+          {
+            "text": "o",
+            "color": "#3e91ff"
+          },
+          {
+            "text": "r",
+            "color": "#3d86ff"
+          },
+          {
+            "text": "e",
+            "color": "#3b7bff"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "||",
+            "obfuscated": true,
+            "color": "#3b7bff"
+          }
+        ]
       },
+      "minecraft:lore": [
+        {
+          "text": "",
+          "italic": false,
+          "extra": [
+            {
+              "text": "||",
+              "obfuscated": true,
+              "color": "#4df3ff"
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "L",
+              "color": "#4df3ff"
+            },
+            {
+              "text": "i",
+              "color": "#4ce9ff"
+            },
+            {
+              "text": "m",
+              "color": "#4adfff"
+            },
+            {
+              "text": "i",
+              "color": "#48d5ff"
+            },
+            {
+              "text": "t",
+              "color": "#47cbff"
+            },
+            {
+              "text": " ",
+              "color": "#46c1ff"
+            },
+            {
+              "text": "B",
+              "color": "#44b7ff"
+            },
+            {
+              "text": "r",
+              "color": "#42adff"
+            },
+            {
+              "text": "e",
+              "color": "#41a3ff"
+            },
+            {
+              "text": "a",
+              "color": "#4099ff"
+            },
+            {
+              "text": "k",
+              "color": "#3e8fff"
+            },
+            {
+              "text": "e",
+              "color": "#3c85ff"
+            },
+            {
+              "text": "r",
+              "color": "#3b7bff"
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "||",
+              "obfuscated": true,
+              "color": "#3b7bff"
+            }
+          ]
+        },
+        {
+          "text": "Use in an anvil on any item",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "It can then take enchantments that conflict",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:custom_data": {
         "beyond_mortal": "paradox"
       },

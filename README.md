@@ -1,10 +1,10 @@
 # Beyond Mortal
 
-29 new enchantments, 3 Limit Breaker cores and 33 achievements for [Horizon](https://github.com/horizon-rust/horizon) servers (the Rust rewrite of Minecraft Java Edition 26.4.1).
+29 new enchantments, 3 Limit Breaker cores and 35 achievements for [Horizon](https://github.com/horizon-rust/horizon) servers (the Rust rewrite of Minecraft Java Edition 26.4.1).
 
 It runs entirely on the server as a sandboxed WebAssembly mod. Players install nothing.
 
-> **Status: beta testing.** The mod builds, loads on a Horizon server and its enchantments can be applied. What they do in play has **not been tested yet**. See [what is verified](docs/development.md#what-is-verified).
+> **Version 1.0.0.** Every enchantment has been tried in game on a test server. See [what is and is not verified](docs/development.md#what-is-verified).
 
 ## Screenshots
 
@@ -12,9 +12,11 @@ It runs entirely on the server as a sandboxed WebAssembly mod. Players install n
 |---|---|
 | ![A block of 12 coal ores](docs/images/vein_before.png) | ![All ores mined at once](docs/images/vein_after.png) |
 
-The operator settings menu (`/bm`):
+The in-game guide (`/bm`):
 
-![The chest-style settings menu](docs/images/menu.png)
+| Guide | Enchantment details | Core recipe |
+|---|---|---|
+| ![Guide menu](docs/images/guide.png) | ![Bloodthirst details](docs/images/guide_list.png) | ![Ascension Core recipe](docs/images/guide_recipe.png) |
 
 ## Highlights
 
@@ -23,6 +25,7 @@ The operator settings menu (`/bm`):
 - **Bows:** explosive, homing and teleporting arrows
 - **Armor:** extra hearts, dodge, ground-pound on landing
 - **Limit Breakers:** push enchantments to X, combine conflicting ones, remove "Too Expensive!"
+- **Final reward:** Mortal's Crown, with a ring and a red particle cape
 - **Feedback:** every enchantment shows built-in particles when it triggers
 
 Full list with numbers: [docs/enchantments.md](docs/enchantments.md).
@@ -44,9 +47,13 @@ They appear in the enchanting table, villager trades and loot, like vanilla ones
 /enchant @s beyond_mortal:motherlode
 ```
 
+## In-game guide
+
+Any player can run `/beyondmortal` (or `/bm`) to read what each enchantment does, what it goes on, how to get it, the core recipes, the achievements and the crown. No client mod is needed.
+
 ## Settings
 
-Operators (permission level 2+) run `/beyondmortal` (or `/bm`) to open a chest-style menu in game. No client mod is needed. Left-click an enchantment to turn it on or off, right-click it for its settings, and use the -1 and +1 buttons to change numbers (right-click steps by 10). Changes save at once.
+Operators (permission level 2+) get a **Server settings** button in the guide. Left-click an enchantment to turn it on or off, right-click it for its settings, and use the -1 and +1 buttons to change numbers (right-click steps by 10). Changes save at once.
 
 - Turn any enchantment or core on or off
 - Cap the highest working level of an enchantment

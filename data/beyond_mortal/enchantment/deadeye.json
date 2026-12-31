@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.deadeye",
-    "fallback": "Deadeye"
+    "text": "\u00a76Deadeye",
+    "color": "gold"
   },
   "supported_items": [
     "minecraft:bow",

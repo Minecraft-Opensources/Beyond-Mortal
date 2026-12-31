@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.comet_wings",
-    "fallback": "Comet Wings"
+    "text": "\u00a76Comet Wings",
+    "color": "gold"
   },
   "supported_items": [
     "minecraft:elytra"

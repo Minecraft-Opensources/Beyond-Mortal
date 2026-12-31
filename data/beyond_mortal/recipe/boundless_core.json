@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "C": "minecraft:diamond_block",
-    "E": "minecraft:echo_shard",
+    "E": "minecraft:emerald_block",
     "M": "minecraft:anvil"
   },
   "pattern": [
@@ -15,9 +15,169 @@
     "id": "minecraft:echo_shard",
     "components": {
       "minecraft:item_name": {
-        "text": "Boundless Core",
-        "color": "gold"
+        "text": "",
+        "italic": false,
+        "extra": [
+          {
+            "text": "||",
+            "obfuscated": true,
+            "color": "#ffe259"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "B",
+            "color": "#ffe259"
+          },
+          {
+            "text": "o",
+            "color": "#ffdb52"
+          },
+          {
+            "text": "u",
+            "color": "#ffd44b"
+          },
+          {
+            "text": "n",
+            "color": "#ffce44"
+          },
+          {
+            "text": "d",
+            "color": "#ffc73e"
+          },
+          {
+            "text": "l",
+            "color": "#ffc037"
+          },
+          {
+            "text": "e",
+            "color": "#ffb930"
+          },
+          {
+            "text": "s",
+            "color": "#ffb329"
+          },
+          {
+            "text": "s",
+            "color": "#ffac22"
+          },
+          {
+            "text": " ",
+            "color": "#ffa51b"
+          },
+          {
+            "text": "C",
+            "color": "#ff9e15"
+          },
+          {
+            "text": "o",
+            "color": "#ff980e"
+          },
+          {
+            "text": "r",
+            "color": "#ff9107"
+          },
+          {
+            "text": "e",
+            "color": "#ff8a00"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "||",
+            "obfuscated": true,
+            "color": "#ff8a00"
+          }
+        ]
       },
+      "minecraft:lore": [
+        {
+          "text": "",
+          "italic": false,
+          "extra": [
+            {
+              "text": "||",
+              "obfuscated": true,
+              "color": "#ffe259"
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "L",
+              "color": "#ffe259"
+            },
+            {
+              "text": "i",
+              "color": "#ffdb52"
+            },
+            {
+              "text": "m",
+              "color": "#ffd34a"
+            },
+            {
+              "text": "i",
+              "color": "#ffcc43"
+            },
+            {
+              "text": "t",
+              "color": "#ffc53b"
+            },
+            {
+              "text": " ",
+              "color": "#ffbd34"
+            },
+            {
+              "text": "B",
+              "color": "#ffb62c"
+            },
+            {
+              "text": "r",
+              "color": "#ffaf25"
+            },
+            {
+              "text": "e",
+              "color": "#ffa71e"
+            },
+            {
+              "text": "a",
+              "color": "#ffa016"
+            },
+            {
+              "text": "k",
+              "color": "#ff990f"
+            },
+            {
+              "text": "e",
+              "color": "#ff9107"
+            },
+            {
+              "text": "r",
+              "color": "#ff8a00"
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "||",
+              "obfuscated": true,
+              "color": "#ff8a00"
+            }
+          ]
+        },
+        {
+          "text": "Use in an anvil on any item",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Its anvil work is never Too Expensive",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:custom_data": {
         "beyond_mortal": "boundless"
       },

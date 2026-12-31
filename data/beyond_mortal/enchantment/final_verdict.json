@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.final_verdict",
-    "fallback": "Final Verdict"
+    "text": "\u00a76Final Verdict",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/weapon",
   "weight": 2,

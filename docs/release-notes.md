@@ -1,0 +1,121 @@
+The first full release of **Beyond Mortal**: 29 enchantments, 3 Limit Breaker cores, 35 achievements and a final reward for Horizon servers. It runs entirely on the server; players install nothing.
+
+Built for Horizon `nightly-2026-12-30` (`66610a2`).
+
+## Install
+
+1. Put `beyond_mortal.hmod` in the server's `horizon-mods/` folder.
+2. Add `mod.beyond_mortal:true` to `horizon-mods.txt`.
+3. Restart the server.
+
+## In-game guide
+
+Every player can type `/bm` to see each enchantment, what it goes on and how to get it, the core recipes as a crafting grid, the achievements and the crown. Operators also get the server settings there. Tested: opening it as an ordinary player and as an operator, an enchantment's details and a core recipe.
+
+## Mining and tools
+
+| Enchantment | What it does | Tested in game |
+|---|---|---|
+| Motherlode | Mines a whole ore vein (up to 64) | 12-ore vein from one hit |
+| Lumberjack's Wrath | Fells a natural tree with its leaves and mangrove roots; never player builds | Oak (grown), mangrove (hand-built), player-placed leaves kept |
+| Earthshaker | Digs 3x3 | 9 of 9 blocks |
+| Dragon's Breath Forge | Smelts drops | Iron ore gave an ingot |
+| Void Pocket | Drops go to your inventory | Block mined from 3.5 blocks away |
+| Reaper's Sweep | Harvests 5x5 and replants | Wheat field |
+| Sage's Insight (I-III) | 1.25x / 1.5x / 1.75x XP | Zombie: 5 XP without, 9 with III |
+
+## Sword and axe
+
+| Enchantment | What it does | Tested in game |
+|---|---|---|
+| Bloodthirst (I-III) | Heals on hit | Health rose with natural healing off |
+| Winter's Bite (I-III) | Slows | Slowness applied |
+| Serpent's Kiss (I-III) | Poisons | Poison applied |
+| Skyfall (I-III) | Calls lightning; swords and axes | Target set alight |
+| Final Verdict (I-III) | More damage to weakened targets | 6.0 to 9.6 damage; unchanged on healthy target |
+| Headhunter (I-III) | Mob heads | Zombie head dropped |
+| Cornered Beast (I-III) | More damage when you are hurt | 6.0 to 9.6 damage; unchanged at full health |
+
+## Bow and crossbow
+
+| Enchantment | What it does | Tested in game (bow only) |
+|---|---|---|
+| Starburst | Explosive arrows, blocks stay | Bystander hurt, floor intact |
+| Seeker's Eye | Homing arrows, hostile mobs | Off-target shot hit |
+| Arrow Storm | 5 arrows | 5 arrows from one shot |
+| Blink Shot | Teleport to the arrow | Moved about 12 blocks |
+| Deadeye (I-III) | More damage at range | Higher average at 22 blocks (4 shots each) |
+| Skyhook (I-III) | Levitates the target | Levitation applied |
+
+## Armor and special
+
+| Enchantment | What it does | Tested in game |
+|---|---|---|
+| Owl Sight | Night vision, glowing eyes in the dark | Effect applied; eyes seen |
+| Tidecaller | Water breathing | Effect applied |
+| Titan's Heart (I-III) | +2 hearts per level | Max health 20 to 32 |
+| Phantom Step (I-III) | Dodge chance | 7 of 40 hits dodged |
+| Moon Leap (I-II) | Higher jumps | Jump strength raised |
+| Windrunner (I-III) | Faster | Speed raised |
+| Meteor Crash (I-III) | Shockwave on a hard landing | Zombie damaged |
+| Comet Wings (I-III) | Faster gliding | Faster than without |
+| Soulbound | Kept on death | Sword kept, plain item dropped |
+
+## Limit Breaker cores
+
+| Core | What it does | Tested in game |
+|---|---|---|
+| Ascension | Raises maxed enchantments, up to X | Sharpness V to VI |
+| Paradox | Lets an item take conflicting enchantments | Item marked (combining books not tested) |
+| Boundless | Anvil cost capped at 39 | Item marked (the cap itself not tested) |
+
+Recipes (centre / 4 corners / 4 sides), each with its own materials:
+
+- **Ascension:** Nether Star / Netherite Ingot / Blaze Rod
+- **Paradox:** Eye of Ender / Block of Amethyst / Echo Shard
+- **Boundless:** Anvil / Block of Diamond / Block of Emerald
+
+The three recipes load. Crafting them at a crafting table was not tested.
+
+## Achievements and Mortal's Crown
+
+One achievement per enchantment and core, plus **Battle Axe** (an axe with 3 combat enchantments) and **Beyond Mortal** for earning all the others.
+
+Beyond Mortal awards **Mortal's Crown** once, announces it to the server, and gives the wearer a gold ring and a red particle cape that reacts to movement. Tested: awarded only with all 33 others, one crown, enchanting it keeps its name and effects. With one wearer, server tick time did not change (about 2.3 ms).
+
+## Settings
+
+Operators use the **Server settings** button in `/bm` to turn any enchantment or core on or off and change limits, chances, damage and costs.
+
+## Not tested
+
+- Getting the enchantments from the enchanting table, villagers or loot
+- Crossbows, and joining with an unmodded or Fabric client
+- Several players at once
+- Each setting in the menu
+- Soulbound items across a server restart
+
+Horizon may log `Couldn't load tag ... missing following references` while starting; the tags are correct once it is running.
+
+## Screenshots
+
+**Motherlode, before and after**
+
+![Coal vein](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/vein_before.png)
+![Vein mined](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/vein_after.png)
+
+**Item details**
+
+![Enchantment names](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/tooltip.png)
+![Core description](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/core.png)
+
+**In-game guide**
+
+![Guide menu](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide.png)
+![Enchantment details](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide_list.png)
+![Core recipe](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/guide_recipe.png)
+
+**Mortal's Crown, standing and running**
+
+![Crown and cape](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/cape_still.png)
+![Cape while running](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.0/docs/images/cape_run.png)

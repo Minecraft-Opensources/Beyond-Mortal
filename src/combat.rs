@@ -1,6 +1,6 @@
 //! Damage enchantments. The damage hooks cannot read players, so what they need is noted
 //! beforehand (on the attack, or each tick) and world effects are queued for the next tick.
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use mod_api::{EquipmentSlot, ItemDrop, LivingDropsEvent, ServerHost};
 
@@ -12,6 +12,7 @@ pub struct Attack {
     pub victim: i32,
     pub bonus: f32,
     pub lifesteal: u32,
+    pub skyfall: u32,
 }
 
 fn percent(page: &str, key: &str) -> f32 {
@@ -25,7 +26,15 @@ pub fn prepare(host: &mut dyn ServerHost, attacker: mod_api::PlayerRef, victim: 
         victim,
         bonus: 0.0,
         lifesteal: util::level(&weapon, "bloodthirst"),
+        skyfall: util::level(&weapon, "skyfall"),
     };
+    if let Ok(id) = u32::try_from(victim) {
+        for name in ["winters_bite", "serpents_kiss"] {
+            if util::level(&weapon, name) > 0 {
+                fx::on(host, id, name);
+            }
+        }
+    }
     let low = |host: &dyn ServerHost, e: mod_api::EntityRef, share: f32| {
         host.living(e)
             .and_then(|l| l.health(host).zip(l.max_health(host)))
@@ -52,6 +61,8 @@ pub fn prepare(host: &mut dyn ServerHost, attacker: mod_api::PlayerRef, victim: 
 pub struct Armor {
     pub phantom: HashMap<i32, u32>,
     pub meteor: HashMap<i32, u32>,
+    pub titan: HashSet<i32>,
+    pub moon: HashSet<i32>,
 }
 
 impl Armor {
@@ -63,6 +74,12 @@ impl Armor {
         }
         if meteor > 0 {
             self.meteor.insert(id, meteor);
+        }
+        if util::worn_level(host, player, EquipmentSlot::Chest, "titans_heart") > 0 {
+            self.titan.insert(id);
+        }
+        if util::worn_level(host, player, EquipmentSlot::Feet, "moon_leap") > 0 {
+            self.moon.insert(id);
         }
     }
 }

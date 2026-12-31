@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.arrow_storm",
-    "fallback": "Arrow Storm"
+    "text": "\u00a76Arrow Storm",
+    "color": "gold"
   },
   "supported_items": [
     "minecraft:bow",

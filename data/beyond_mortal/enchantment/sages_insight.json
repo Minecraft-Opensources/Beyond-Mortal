@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.sages_insight",
-    "fallback": "Sage's Insight"
+    "text": "\u00a76Sage's Insight",
+    "color": "gold"
   },
   "supported_items": "#beyond_mortal:sage_items",
   "weight": 2,
@@ -18,30 +18,5 @@
   "slots": [
     "mainhand"
   ],
-  "effects": {
-    "minecraft:mob_experience": [
-      {
-        "effect": {
-          "type": "minecraft:multiply",
-          "factor": {
-            "type": "minecraft:linear",
-            "base": 1.25,
-            "per_level_above_first": 0.25
-          }
-        }
-      }
-    ],
-    "minecraft:block_experience": [
-      {
-        "effect": {
-          "type": "minecraft:multiply",
-          "factor": {
-            "type": "minecraft:linear",
-            "base": 1.25,
-            "per_level_above_first": 0.25
-          }
-        }
-      }
-    ]
-  }
+  "effects": {}
 }

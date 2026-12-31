@@ -22,8 +22,10 @@ def cost(base, step):
 
 def enchantment(key, name, max_level, items, slot, effects, weight=2, primary=None):
     data = {
-        # fallback: players without the mod see this name
-        "description": {"translate": f"enchantment.{NS}.{key}", "fallback": name},
+        # A literal name: Horizon ignores a translation's fallback and shows the id instead.
+        # Gold sets these apart from vanilla's grey. The code is inside the text because
+        # Horizon's item tooltip ignores the style's colour; vanilla reads both.
+        "description": {"text": "\u00a76" + name, "color": "gold"},
         "supported_items": items if isinstance(items, list) or ":" in items else f"#minecraft:enchantable/{items}",
         "weight": weight,
         "max_level": max_level,
@@ -39,16 +41,13 @@ def enchantment(key, name, max_level, items, slot, effects, weight=2, primary=No
     return f"{NS}:{key}"
 
 
-def on_hit(effects, chance=None):
-    terms = [{"type": "minecraft:damage_source_properties", "predicate": {"is_direct": True}}]
-    if chance:
-        terms.append({"type": "minecraft:random_chance",
-                      "chance": {"type": "minecraft:enchantment_level", "amount": chance}})
+def on_hit(effect):
+    """One effect per entry: Horizon skips grouped (all_of) on-hit effects."""
     return {"minecraft:post_attack": [{
         "enchanted": "attacker",
         "affected": "victim",
-        "effect": {"type": "minecraft:all_of", "effects": effects},
-        "requirements": {"type": "minecraft:all_of", "terms": terms},
+        "effect": effect,
+        "requirements": {"type": "minecraft:damage_source_properties", "predicate": {"is_direct": True}},
     }]}
 
 
@@ -58,46 +57,18 @@ def mob_effect(effect, seconds, amplifier):
             "min_amplifier": amplifier, "max_amplifier": amplifier}
 
 
-def particles(kind):
-    return {"type": "minecraft:spawn_particles", "particle": {"type": f"minecraft:{kind}"},
-            "horizontal_position": {"type": "in_bounding_box"},
-            "vertical_position": {"type": "in_bounding_box"},
-            "horizontal_velocity": {"base": 0.0}, "vertical_velocity": {"base": 0.05},
-            "speed": 0.1}
-
-
-def sound(event):
-    return {"type": "minecraft:play_sound", "sound": f"minecraft:{event}", "volume": 1.0, "pitch": 1.0}
-
-
 def attribute(key, name, amount, operation="add_value"):
     return {"minecraft:attributes": [{"attribute": f"minecraft:{name}", "amount": amount,
                                       "id": f"{NS}:enchantment.{key}", "operation": operation}]}
 
 
-def while_worn(effect):
-    """Refreshes a potion effect once a second. 15s keeps night vision from flashing."""
-    return {"minecraft:tick": [{
-        "effect": mob_effect(effect, 15.0, 0),
-        "requirements": {"type": "minecraft:entity_properties", "entity": "this",
-                         "predicate": {"minecraft:periodic_tick": 20}},
-    }]}
-
-
 keys = [
     enchantment("winters_bite", "Winter's Bite", 3, "weapon", "mainhand",
-                on_hit([mob_effect("slowness", linear(2.0, 1.0), 1),
-                        particles("snowflake"), sound("block.glass.break")]),
-                primary="melee_weapon"),
+                on_hit(mob_effect("slowness", linear(2.0, 1.0), 1)), primary="melee_weapon"),
     enchantment("serpents_kiss", "Serpent's Kiss", 3, "weapon", "mainhand",
-                on_hit([mob_effect("poison", linear(3.0, 2.0), 0),
-                        particles("item_slime"), sound("entity.spider.ambient")]),
-                primary="melee_weapon"),
-    # 5% per level
-    enchantment("skyfall", "Skyfall", 3, "weapon", "mainhand",
-                on_hit([{"type": "minecraft:summon_entity", "entity": "minecraft:lightning_bolt"},
-                        sound("item.trident.thunder")], chance=0.05),
-                weight=1, primary="melee_weapon"),
+                on_hit(mob_effect("poison", linear(3.0, 2.0), 0)), primary="melee_weapon"),
+    # Lightning is in src/: Horizon does not run a summon effect
+    enchantment("skyfall", "Skyfall", 3, "weapon", "mainhand", {}, weight=1, primary="melee_weapon"),
     # +2 hearts per level
     enchantment("titans_heart", "Titan's Heart", 3, "chest_armor", "chest",
                 attribute("titans_heart", "max_health", linear(4.0, 4.0)), weight=1),
@@ -108,10 +79,9 @@ keys = [
                 ]}),
     enchantment("windrunner", "Windrunner", 3, "leg_armor", "legs",
                 attribute("windrunner", "movement_speed", linear(0.1, 0.1), "add_multiplied_base")),
-    enchantment("tidecaller", "Tidecaller", 1, "head_armor", "head",
-                while_worn("water_breathing"), weight=1),
-    enchantment("owl_sight", "Owl Sight", 1, "head_armor", "head",
-                while_worn("night_vision"), weight=1),
+    # Potion effects are given in src/: Horizon does not run tick effects
+    enchantment("tidecaller", "Tidecaller", 1, "head_armor", "head", {}, weight=1),
+    enchantment("owl_sight", "Owl Sight", 1, "head_armor", "head", {}, weight=1),
 ]
 
 # Behaviour is in src/lib.rs
@@ -146,9 +116,8 @@ keys += [
     coded("meteor_crash", "Meteor Crash", "foot_armor", "feet", 3),
     coded("comet_wings", "Comet Wings", ["minecraft:elytra"], "chest", 3, weight=1),
     coded("soulbound", "Soulbound", "vanishing", "any", weight=1),
-    enchantment("sages_insight", "Sage's Insight", 3, "#minecraft:enchantable/weapon", "mainhand", {
-        "minecraft:mob_experience": [{"effect": {"type": "minecraft:multiply", "factor": linear(1.25, 0.25)}}],
-    }),
+    # XP is raised in src/
+    enchantment("sages_insight", "Sage's Insight", 3, "#minecraft:enchantable/weapon", "mainhand", {}),
     enchantment("arrow_storm", "Arrow Storm", 1, BOWS, "mainhand", {
         "minecraft:projectile_count": [{"effect": {"type": "minecraft:add", "value": 4}}],
         "minecraft:projectile_spread": [{"effect": {"type": "minecraft:add", "value": 12}}],
@@ -164,7 +133,6 @@ save(f"{NS}/tags/item/sage_items.json", {"values": ["#minecraft:enchantable/weap
 sage = ROOT / "data" / NS / "enchantment" / "sages_insight.json"
 data = json.loads(sage.read_text(encoding="utf-8"))
 data["supported_items"] = f"#{NS}:sage_items"
-data["effects"]["minecraft:block_experience"] = data["effects"]["minecraft:mob_experience"]
 save(f"{NS}/enchantment/sages_insight.json", data)
 
 for key in ("starburst", "arrow_storm"):
@@ -178,68 +146,48 @@ save(f"{NS}/tags/enchantment/exclusive_set/barrage.json",
 # non_treasure feeds the enchanting table, villager trades and loot
 save("minecraft/tags/enchantment/non_treasure.json", {"replace": False, "values": keys})
 
-def add(key, component, entries):
-    path = ROOT / "data" / NS / "enchantment" / f"{key}.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    data["effects"].setdefault(component, []).extend(entries)
-    save(f"{NS}/enchantment/{key}.json", data)
-
-
-def when(key, predicate, effects):
-    """Every tick the wearer matches `predicate`."""
-    add(key, "minecraft:tick", [{
-        "effect": {"type": "minecraft:all_of", "effects": effects},
-        "requirements": {"type": "minecraft:entity_properties", "entity": "this",
-                         "predicate": predicate},
-    }])
-
-
-def when_hurt(key, effects):
-    add(key, "minecraft:post_attack", [{
-        "enchanted": "victim", "affected": "victim",
-        "effect": {"type": "minecraft:all_of", "effects": effects},
-    }])
-
-
-# Leaving the ground upward
-when("moon_leap", {"minecraft:flags": {"is_on_ground": False},
-                   "minecraft:movement": {"vertical_speed": {"min": 4.0}},
-                   "minecraft:periodic_tick": 3},
-     [particles("end_rod"), sound("entity.rabbit.jump")])
-# Sprinting
-when("windrunner", {"minecraft:flags": {"is_sprinting": True}, "minecraft:periodic_tick": 2},
-     [particles("cloud")])
-# Head under water
-when("tidecaller", {"minecraft:location": {"fluid": {"fluids": "#minecraft:water"}},
-                    "minecraft:periodic_tick": 10},
-     [particles("nautilus")])
-# In the dark
-when("owl_sight", {"minecraft:location": {"light": {"light": {"max": 4}}},
-                   "minecraft:periodic_tick": 40},
-     [particles("glow")])
-when_hurt("titans_heart", [particles("heart"), sound("block.beacon.power_select")])
-add("skyhook", "minecraft:post_attack", [{
-    "enchanted": "attacker", "affected": "victim",
-    "effect": {"type": "minecraft:all_of",
-               "effects": [particles("gust"), sound("entity.wind_charge.wind_burst")]},
-}])
-add("skyfall", "minecraft:post_attack",
-    [on_hit([particles("electric_spark")])["minecraft:post_attack"][0]])
-
 # Limit Breaker cores: vanilla echo shards marked with custom data, so players install nothing
 CORES = {
-    "ascension": ("Ascension Core", "light_purple", "minecraft:nether_star", "minecraft:netherite_ingot"),
-    "paradox": ("Paradox Core", "aqua", "minecraft:ender_eye", "minecraft:amethyst_block"),
-    "boundless": ("Boundless Core", "gold", "minecraft:anvil", "minecraft:diamond_block"),
+    "ascension": ("Ascension Core", "light_purple", "minecraft:nether_star", "minecraft:netherite_ingot", "minecraft:blaze_rod"),
+    "paradox": ("Paradox Core", "aqua", "minecraft:ender_eye", "minecraft:amethyst_block", "minecraft:echo_shard"),
+    "boundless": ("Boundless Core", "gold", "minecraft:anvil", "minecraft:diamond_block", "minecraft:emerald_block"),
 }
-for core, (name, color, centre, corner) in CORES.items():
+# Gradient ends of each core's name.
+GRADIENT = {"ascension": (0xff6ad5, 0x8a5cff), "paradox": (0x4df3ff, 0x3b7bff), "boundless": (0xffe259, 0xff8a00)}
+
+
+def shimmer(text, start, end):
+    """A colour gradient between two animated (obfuscated) sparkles. src/anvil.rs does the same."""
+    def mix(i):
+        t = i / max(len(text) - 1, 1)
+        rgb = [round((start >> s & 255) * (1 - t) + (end >> s & 255) * t) for s in (16, 8, 0)]
+        return "#" + "".join(f"{v:02x}" for v in rgb)
+
+    def sparkle(color):
+        return {"text": "||", "obfuscated": True, "color": color}
+
+    letters = [{"text": c, "color": mix(i)} for i, c in enumerate(text)]
+    parts = [sparkle(mix(0)), {"text": " "}, *letters, {"text": " "}, sparkle(mix(len(text) - 1))]
+    return {"text": "", "italic": False, "extra": parts}
+
+
+# What each core's tooltip says.
+CORE_LORE = {
+    "ascension": ["Use in an anvil on maxed gear", "Raises its enchantments past the normal limit"],
+    "paradox": ["Use in an anvil on any item", "It can then take enchantments that conflict"],
+    "boundless": ["Use in an anvil on any item", "Its anvil work is never Too Expensive"],
+}
+for core, (name, color, centre, corner, edge) in CORES.items():
+    lore = [shimmer("Limit Breaker", *GRADIENT[core])]
+    lore += [{"text": line, "color": "gray", "italic": False} for line in CORE_LORE[core]]
     save(f"{NS}/recipe/{core}_core.json", {
         "type": "minecraft:crafting_shaped",
         "category": "misc",
-        "key": {"C": corner, "E": "minecraft:echo_shard", "M": centre},
+        "key": {"C": corner, "E": edge, "M": centre},
         "pattern": ["CEC", "EME", "CEC"],
         "result": {"id": "minecraft:echo_shard", "components": {
-            "minecraft:item_name": {"text": name, "color": color},
+            "minecraft:item_name": shimmer(name, *GRADIENT[core]),
+            "minecraft:lore": lore,
             "minecraft:custom_data": {NS: core},
             "minecraft:enchantment_glint_override": True,
         }},
@@ -278,14 +226,25 @@ save(f"{NS}/advancement/root.json", {
 
 for full in keys:
     key = full.split(":")[1]
-    name = json.loads((ROOT / "data" / NS / "enchantment" / f"{key}.json").read_text(encoding="utf-8"))["description"]["fallback"]
+    name = json.loads((ROOT / "data" / NS / "enchantment" / f"{key}.json").read_text(encoding="utf-8"))["description"]["text"][2:]
     advancement(key, name, f"Get {name}", "minecraft:enchanted_book", has_enchantment(full))
 for core, (name, *_) in CORES.items():
     advancement(f"{core}_core", name, f"Craft the {name}", "minecraft:echo_shard",
                 {"core": has({"minecraft:custom_data": f'{{{NS}:"{core}"}}'})}, frame="goal")
 
+# Skyfall goes on swords and axes, from the enchanting table too.
+save(f"{NS}/tags/item/skyfall_items.json", {"values": ["#minecraft:enchantable/melee_weapon", "#minecraft:axes"]})
+skyfall = ROOT / "data" / NS / "enchantment" / "skyfall.json"
+data = json.loads(skyfall.read_text(encoding="utf-8"))
+data["primary_items"] = f"#{NS}:skyfall_items"
+save(f"{NS}/enchantment/skyfall.json", data)
+
+# Granted by the mod (src/awards.rs), which counts the axe's combat enchantments.
+advancement("battle_axe", "Battle Axe", "Put several combat enchantments on an axe", "minecraft:netherite_axe",
+            {"axe": {"trigger": "minecraft:impossible"}}, frame="goal")
+
 # Granted by the mod once every other achievement is earned.
-advancement("beyond_mortal", "Beyond Mortal", "Earn every achievement", "minecraft:nether_star",
+advancement("beyond_mortal", "Beyond Mortal", "Earn every other Beyond Mortal achievement", "minecraft:nether_star",
             {"all": {"trigger": "minecraft:impossible"}}, frame="challenge", any_of=False)
 
 print(len(keys), "enchantments written")

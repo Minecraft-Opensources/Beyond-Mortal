@@ -5,8 +5,10 @@ mod awards;
 mod bow;
 mod combat;
 mod config;
+mod crown;
 mod fx;
 mod gui;
+mod guide;
 mod mining;
 mod search;
 mod soulbound;
@@ -17,8 +19,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use mod_api::{
-    self, Hooks, AnvilUpdateEvent, AttackEntityEvent, BlockDropsEvent, BreakBlockEvent, EquipmentSlot,
-    Flow, HostSide, LevelHost, LevelRandomHost, LivingDamagePostEvent,
+    self, ActiveEffect, LightLayer, PlayerRef, Hooks, AnvilUpdateEvent, AttackEntityEvent, BlockDropsEvent, BreakBlockEvent, EquipmentSlot,
+    Flow, HostSide, LevelHost, LevelRandomHost, LivingExperienceDropEvent, LivingJumpEvent, LoopContext,
     LivingDropsEvent, LivingIncomingDamageEvent, PlayerRespawnedEvent, ProjectileImpactEvent,
     Identifier, ProjectileLaunchEvent, AnvilCraftPostEvent, LivingDeathEvent, Registrar, RegistrationContext, ServerHost, ServerTickEvent, ServerTickPhase, Command, MenuClickedEvent, GetEnchantmentLevelEvent,
     MobCategory, RegisterCommandsEvent, RunModCommandEvent,
@@ -28,6 +30,7 @@ use mod_api::{
 enum Later {
     Heal(u32, f32),
     Shockwave(u32, u32),
+    Lightning(u32),
     /// An effect on an entity, by id.
     Fx(u32, &'static str),
     /// An effect on a player, or at a block they broke.
@@ -78,6 +81,7 @@ impl Mod {
         for player in host.players().server_players() {
             let id = player.entity().id();
             armor.note(host, player, id as i32);
+            worn(host, player, tick);
             if tick.is_multiple_of(100) {
                 awards::check(host, player);
             }
@@ -113,6 +117,15 @@ impl Mod {
                 }
                 Later::Shockwave(id, level) => shockwave(host, id, level),
                 Later::Fx(id, name) => fx::on(host, id, name),
+                Later::Lightning(id) => {
+                    let Some(victim) = host.entity(id) else {
+                        continue;
+                    };
+                    if let (Some(at), Some(level)) = (victim.position(host), victim.level(host)) {
+                        level.strike_lightning(host, at, false);
+                        fx::play(host, level, at, "skyfall");
+                    }
+                }
                 Later::PlayerFx(uuid, name, at) => {
                     let Some(player) = host.player(uuid) else {
                         continue;
@@ -146,6 +159,74 @@ fn hostile(host: &dyn ServerHost, entity: mod_api::EntityRef) -> bool {
         .kind(host)
         .and_then(|kind| kind.category(host))
         == Some(MobCategory::Monster)
+}
+
+/// A potion effect held while an item is worn; 15s keeps night vision from flashing.
+fn hold_effect(host: &mut dyn ServerHost, player: PlayerRef, effect: &str) {
+    let Some(key) = host.effect_key(effect) else {
+        return;
+    };
+    if let Some(living) = host.living(player.entity()) {
+        living.add_effect(host, &ActiveEffect::new(key, 300, 0, false, false, true));
+    }
+}
+
+/// What worn enchantments do as time passes.
+fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
+    let me = player.entity();
+    let id = me.id();
+    if tick.is_multiple_of(3) {
+        crown::aura(host, player, tick);
+    }
+    if tick.is_multiple_of(10) {
+        awards::battle_axe(host, player);
+        if util::worn_level(host, player, EquipmentSlot::Head, "owl_sight") > 0 {
+            hold_effect(host, player, "minecraft:night_vision");
+            let dark = me.position(host).zip(me.level(host)).is_some_and(|(p, level)| {
+                let block = p.map(|c| c.floor() as i32);
+                level.brightness(host, LightLayer::Block, block).is_some_and(|l| l < 5)
+            });
+            if dark && tick.is_multiple_of(40) {
+                fx::on(host, id, "owl_sight");
+            }
+        }
+        if util::worn_level(host, player, EquipmentSlot::Head, "tidecaller") > 0 {
+            hold_effect(host, player, "minecraft:water_breathing");
+            if me.is_under_water(host) == Some(true) {
+                fx::on(host, id, "tidecaller");
+            }
+        }
+    }
+    // Owl Sight: eyes that glow at night and in the dark.
+    if tick.is_multiple_of(4)
+        && util::worn_level(host, player, EquipmentSlot::Head, "owl_sight") > 0
+        && let (Some(eye), Some(view), Some(level)) =
+            (me.eye_position(host), me.view_vector(host), me.level(host))
+    {
+        let night = level
+            .day_time(host)
+            .is_some_and(|t| (13000..23000).contains(&t.rem_euclid(24000)));
+        let block = eye.map(|c| c.floor() as i32);
+        let dark = level.brightness(host, LightLayer::Sky, block).is_some_and(|l| l < 5)
+            && level.brightness(host, LightLayer::Block, block).is_some_and(|l| l < 5);
+        if night || dark {
+            fx::eyes(host, level, eye, view);
+        }
+    }
+    if tick.is_multiple_of(4)
+        && me.is_sprinting(host) == Some(true)
+        && util::worn_level(host, player, EquipmentSlot::Legs, "windrunner") > 0
+    {
+        fx::on(host, id, "windrunner");
+    }
+}
+
+fn title(word: &str) -> String {
+    let mut chars = word.chars();
+    chars
+        .next()
+        .map(|first| first.to_ascii_uppercase().to_string() + chars.as_str())
+        .unwrap_or_default()
 }
 
 /// Curves an arrow toward the nearest mob in range.
@@ -253,9 +334,9 @@ impl Hooks for Mod {
             if smelted {
                 state.later.push(Later::PlayerFx(player, "dragons_breath_forge", Some(at)));
             }
-            if event.experience > 0
-                && event.tool.is_some_and(|t| util::level(t, "sages_insight") > 0)
-            {
+            let sage = event.tool.map_or(0, |t| util::level(t, "sages_insight"));
+            if event.experience > 0 && sage > 0 {
+                event.experience = (event.experience * (4 + sage)).div_ceil(4);
                 state.later.push(Later::PlayerFx(player, "sages_insight", Some(at)));
             }
         }
@@ -266,9 +347,16 @@ impl Hooks for Mod {
         if let Some(player) = host.acting_player()
             && let Some(attack) = combat::prepare(host, player, event.entity)
         {
-            self.state()
+            let mut state = self.state();
+            state
                 .attacks
                 .insert(player.entity().id() as i32, attack);
+            if attack.skyfall > 0
+                && state.roll() < config::get("skyfall", "chance") as f32 / 100.0 * attack.skyfall as f32
+                && let Ok(victim) = u32::try_from(event.entity)
+            {
+                state.later.push(Later::Lightning(victim));
+            }
         }
         Flow::Continue
     }
@@ -300,6 +388,17 @@ impl Hooks for Mod {
             && attack.victim == event.entity
         {
             bonus = attack.bonus;
+            if attack.lifesteal > 0
+                && let Ok(id) = u32::try_from(event.source.direct)
+            {
+                let heal = attack.lifesteal as f32 * config::get("bloodthirst", "heal") as f32;
+                state.later.push(Later::Heal(id, heal));
+            }
+        }
+        if state.armor.titan.contains(&event.entity)
+            && let Ok(id) = u32::try_from(event.entity)
+        {
+            state.later.push(Later::Fx(id, "titans_heart"));
         }
         if let Ok(arrow) = u32::try_from(event.source.direct)
             && let Some(shot) = state.arrows.get(&arrow)
@@ -319,19 +418,24 @@ impl Hooks for Mod {
         Flow::Continue
     }
 
-    fn living_damage_post(&self, _: &mut dyn LevelRandomHost, event: &mut LivingDamagePostEvent<'_>) {
+    fn living_jump(&self, _: &dyn LoopContext, event: &mut LivingJumpEvent<'_>) {
         let mut state = self.state();
-        if event.source.causing != event.source.direct {
-            return;
+        if state.armor.moon.contains(&(event.entity as i32)) {
+            state.later.push(Later::Fx(event.entity, "moon_leap"));
         }
-        if let Some(attack) = state.attacks.get(&event.source.direct).copied()
-            && attack.victim == event.entity
-            && attack.lifesteal > 0
-            && let Ok(id) = u32::try_from(event.source.direct)
-        {
-            let heal = attack.lifesteal as f32 * config::get("bloodthirst", "heal") as f32;
-            state.later.push(Later::Heal(id, heal));
+    }
+
+    /// Sage's Insight on mobs: 1.25x, 1.5x, 1.75x.
+    fn living_experience_drop(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut LivingExperienceDropEvent<'_>,
+    ) -> Flow {
+        if let Some(player) = event.attacking_player.and_then(|uuid| host.player(uuid)) {
+            let level = util::held_level(host, player, "sages_insight") as i32;
+            event.amount = (event.amount * (4 + level) + 3) / 4;
         }
+        Flow::Continue
     }
 
     fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
@@ -410,6 +514,9 @@ impl Hooks for Mod {
         let Some(level) = arrow.level(host) else {
             return Flow::Continue;
         };
+        if shot.skyhook && event.entity.is_some() {
+            fx::play(host, level, event.at, "skyhook");
+        }
         if shot.starburst {
             let _ = level.explode(
                 host,
@@ -470,13 +577,15 @@ impl Hooks for Mod {
 
     fn anvil_craft_post(&self, host: &mut dyn ServerHost, event: &mut AnvilCraftPostEvent<'_>) {
         let used = event.craft.right.as_ref().and_then(anvil::core);
-        if used.is_some()
+        if let Some(used) = used
             && let Some(player) = host.player(event.player)
             && let Some(level) = player.level(host)
         {
             let at = event.pos.map(|c| f64::from(c) + 0.5);
-            fx::play(host, level, [at[0], at[1] + 0.8, at[2]], "core");
+            fx::play(host, level, [at[0], at[1] + 0.8, at[2]], &format!("core_{used}"));
             fx::play(host, level, [at[0], at[1] + 0.8, at[2]], "core_glow");
+            let line = format!("\u{2726} {} Core applied", title(&used));
+            let _ = player.action_bar(host, mod_api::Text::literal(line));
         }
     }
 
@@ -499,7 +608,7 @@ impl Hooks for Mod {
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         event
             .commands
-            .push(Command::op("beyondmortal", admin::LEVEL).alias("bm"));
+            .push(Command::new("beyondmortal").alias("bm"));
     }
 
     fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
@@ -507,7 +616,7 @@ impl Hooks for Mod {
             return Flow::Continue;
         }
         if let Some(player) = host.acting_player() {
-            if let Some(open) = admin::show(host, player, "main") {
+            if let Some(open) = admin::show(host, player, guide::MAIN) {
                 self.state().menus.insert(player.uuid(), open);
             }
         }

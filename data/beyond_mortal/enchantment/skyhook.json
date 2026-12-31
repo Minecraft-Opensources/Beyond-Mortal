@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.skyhook",
-    "fallback": "Skyhook"
+    "text": "\u00a76Skyhook",
+    "color": "gold"
   },
   "supported_items": [
     "minecraft:bow",
@@ -41,40 +41,6 @@
           },
           "min_amplifier": 1,
           "max_amplifier": 1
-        }
-      },
-      {
-        "enchanted": "attacker",
-        "affected": "victim",
-        "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:spawn_particles",
-              "particle": {
-                "type": "minecraft:gust"
-              },
-              "horizontal_position": {
-                "type": "in_bounding_box"
-              },
-              "vertical_position": {
-                "type": "in_bounding_box"
-              },
-              "horizontal_velocity": {
-                "base": 0.0
-              },
-              "vertical_velocity": {
-                "base": 0.05
-              },
-              "speed": 0.1
-            },
-            {
-              "type": "minecraft:play_sound",
-              "sound": "minecraft:entity.wind_charge.wind_burst",
-              "volume": 1.0,
-              "pitch": 1.0
-            }
-          ]
         }
       }
     ]

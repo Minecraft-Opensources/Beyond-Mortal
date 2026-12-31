@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.starburst",
-    "fallback": "Starburst"
+    "text": "\u00a76Starburst",
+    "color": "gold"
   },
   "supported_items": [
     "minecraft:bow",

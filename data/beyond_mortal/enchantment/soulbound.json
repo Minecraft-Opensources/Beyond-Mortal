@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.soulbound",
-    "fallback": "Soulbound"
+    "text": "\u00a76Soulbound",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/vanishing",
   "weight": 1,

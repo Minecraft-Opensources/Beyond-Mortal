@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.meteor_crash",
-    "fallback": "Meteor Crash"
+    "text": "\u00a76Meteor Crash",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/foot_armor",
   "weight": 2,

@@ -177,6 +177,33 @@ fn extra_blocks(
     None
 }
 
+/// The natural leaves and mangrove roots that go with a felled tree.
+fn canopy(
+    host: &dyn ServerHost,
+    player: PlayerRef,
+    origin: search::Pos,
+    logs: &[search::Pos],
+) -> Vec<search::Pos> {
+    let Some(level) = player.level(host) else {
+        return Vec::new();
+    };
+    let block_at = |p| level.block_state(host, p);
+    let mut found = search::foliage(logs, |p| {
+        let state = block_at(p)?;
+        if !in_tag(host, state, "minecraft:leaves")
+            || property(host, state, "persistent").as_deref() != Some("false")
+        {
+            return None;
+        }
+        property(host, state, "distance")?.parse().ok()
+    });
+    let roots = host.block_key("minecraft:mangrove_roots");
+    found.extend(search::roots(logs, origin, |p| {
+        block_at(p).is_some_and(|s| Some(s.block()) == roots)
+    }));
+    found
+}
+
 /// Sets a freshly harvested crop back to age 0.
 fn replant(host: &mut dyn ServerHost, player: PlayerRef, pos: search::Pos, crop: BlockState) {
     let Ok(young) = crop.with(&host.block_states(), "age", "0") else {
@@ -214,6 +241,12 @@ pub fn break_block(host: &mut dyn ServerHost, player: PlayerRef, event: &BreakBl
         return Flow::Continue;
     };
     let replanting = enchantment == "reapers_sweep";
+    // Read the canopy before the logs go, while the leaf distances still point at them.
+    let canopy = if enchantment == "lumberjacks_wrath" && config::get(enchantment, "leaves") != 0 {
+        canopy(host, player, event.pos, &blocks)
+    } else {
+        Vec::new()
+    };
     if blocks.len() > 1 {
         show(host, player, event.pos, enchantment);
         if enchantment == "motherlode" {
@@ -232,6 +265,14 @@ pub fn break_block(host: &mut dyn ServerHost, player: PlayerRef, event: &BreakBl
             && let Some(crop) = crop
         {
             replant(host, player, pos, crop);
+        }
+    }
+    if let Some(level) = player.level(host) {
+        for pos in canopy {
+            // As the player could: no spawn-protected blocks. Drops as usual, no tool wear.
+            if player.break_canceled(host, pos) == Some(false) {
+                let _ = level.destroy_block(host, pos, true, None, false);
+            }
         }
     }
     // The origin is already broken, by the loop.

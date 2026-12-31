@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.serpents_kiss",
-    "fallback": "Serpent's Kiss"
+    "text": "\u00a76Serpent's Kiss",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/weapon",
   "weight": 2,
@@ -24,61 +24,26 @@
         "enchanted": "attacker",
         "affected": "victim",
         "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:apply_mob_effect",
-              "to_apply": "minecraft:poison",
-              "min_duration": {
-                "type": "minecraft:linear",
-                "base": 3.0,
-                "per_level_above_first": 2.0
-              },
-              "max_duration": {
-                "type": "minecraft:linear",
-                "base": 3.0,
-                "per_level_above_first": 2.0
-              },
-              "min_amplifier": 0,
-              "max_amplifier": 0
-            },
-            {
-              "type": "minecraft:spawn_particles",
-              "particle": {
-                "type": "minecraft:item_slime"
-              },
-              "horizontal_position": {
-                "type": "in_bounding_box"
-              },
-              "vertical_position": {
-                "type": "in_bounding_box"
-              },
-              "horizontal_velocity": {
-                "base": 0.0
-              },
-              "vertical_velocity": {
-                "base": 0.05
-              },
-              "speed": 0.1
-            },
-            {
-              "type": "minecraft:play_sound",
-              "sound": "minecraft:entity.spider.ambient",
-              "volume": 1.0,
-              "pitch": 1.0
-            }
-          ]
+          "type": "minecraft:apply_mob_effect",
+          "to_apply": "minecraft:poison",
+          "min_duration": {
+            "type": "minecraft:linear",
+            "base": 3.0,
+            "per_level_above_first": 2.0
+          },
+          "max_duration": {
+            "type": "minecraft:linear",
+            "base": 3.0,
+            "per_level_above_first": 2.0
+          },
+          "min_amplifier": 0,
+          "max_amplifier": 0
         },
         "requirements": {
-          "type": "minecraft:all_of",
-          "terms": [
-            {
-              "type": "minecraft:damage_source_properties",
-              "predicate": {
-                "is_direct": true
-              }
-            }
-          ]
+          "type": "minecraft:damage_source_properties",
+          "predicate": {
+            "is_direct": true
+          }
         }
       }
     ]

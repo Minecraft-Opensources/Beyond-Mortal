@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.reapers_sweep",
-    "fallback": "Reaper's Sweep"
+    "text": "\u00a76Reaper's Sweep",
+    "color": "gold"
   },
   "supported_items": "#minecraft:hoes",
   "weight": 2,

@@ -88,9 +88,72 @@ mod tests {
     }
 
     #[test]
+    fn leaves_of_a_neighbouring_tree_are_left() {
+        // A row of leaves from our log at x=0 towards another log at x=5.
+        let distance = |p: Pos| {
+            (p[1] == 0 && p[2] == 0 && (1..5).contains(&p[0])).then(|| p[0].min(5 - p[0]) as u32)
+        };
+        assert_eq!(foliage(&[[0, 0, 0]], distance), vec![[1, 0, 0], [2, 0, 0]]);
+    }
+
+    #[test]
+    fn roots_under_the_trunk_are_taken() {
+        let found = roots(&[[0, 0, 0]], [0, 0, 0], |p| p[0] == 0 && p[2] == 0 && p[1] < 0 && p[1] > -4);
+        assert_eq!(found.len(), 3);
+    }
+
+    #[test]
     fn vein_is_capped() {
         assert_eq!(vein([0, 0, 0], 64, |_| true).len(), 64);
     }
+}
+
+pub const FOLIAGE_LIMIT: usize = 768;
+
+/// The felled tree's own leaves. `distance` is a natural leaf's steps to its nearest log, None
+/// for anything else. A leaf closer to some other log than to these belongs to another tree.
+pub fn foliage(logs: &[Pos], distance: impl Fn(Pos) -> Option<u32>) -> Vec<Pos> {
+    let mut found = Vec::new();
+    let mut seen: HashSet<Pos> = logs.iter().copied().collect();
+    let mut edge: Vec<Pos> = logs.to_vec();
+    // Vanilla leaves reach at most 6 blocks from a log.
+    for depth in 1..=6 {
+        let mut next = Vec::new();
+        for [x, y, z] in edge {
+            let around = [
+                [x + 1, y, z], [x - 1, y, z], [x, y + 1, z],
+                [x, y - 1, z], [x, y, z + 1], [x, y, z - 1],
+            ];
+            for pos in around {
+                if found.len() < FOLIAGE_LIMIT
+                    && seen.insert(pos)
+                    && distance(pos).is_some_and(|d| d >= depth)
+                {
+                    found.push(pos);
+                    next.push(pos);
+                }
+            }
+        }
+        edge = next;
+    }
+    found
+}
+
+/// Roots hanging under and around a trunk, kept close so a neighbour's are left.
+pub fn roots(logs: &[Pos], origin: Pos, is_root: impl Fn(Pos) -> bool) -> Vec<Pos> {
+    let near = |p: Pos| (p[0] - origin[0]).abs() <= 5 && (p[2] - origin[2]).abs() <= 5;
+    let mut found = Vec::new();
+    let mut seen: HashSet<Pos> = logs.iter().copied().collect();
+    let mut queue: VecDeque<Pos> = logs.iter().copied().collect();
+    while let Some(at) = queue.pop_front() {
+        for pos in neighbours(at) {
+            if found.len() < FOLIAGE_LIMIT && near(pos) && seen.insert(pos) && is_root(pos) {
+                found.push(pos);
+                queue.push_back(pos);
+            }
+        }
+    }
+    found
 }
 
 /// The axis (0 x, 1 y, 2 z) along which the eye is furthest from the block's centre:

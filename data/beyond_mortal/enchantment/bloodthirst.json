@@ -1,7 +1,7 @@
 {
   "description": {
-    "translate": "enchantment.beyond_mortal.bloodthirst",
-    "fallback": "Bloodthirst"
+    "text": "\u00a76Bloodthirst",
+    "color": "gold"
   },
   "supported_items": "#minecraft:enchantable/weapon",
   "weight": 2,
