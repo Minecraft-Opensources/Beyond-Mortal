@@ -1,7 +1,7 @@
 //! Beyond Mortal: granted once every other achievement is done. And Battle Axe.
-use mod_api::{Identifier, PlayerRef, ServerHost};
+use mod_api::{Identifier, ItemStack, PlayerRef, ServerHost};
 
-use crate::{config, crown, util};
+use crate::{config, crown};
 
 /// Enchantments made for fighting; tool ones such as Efficiency do not count.
 const COMBAT: [&str; 14] = [
@@ -53,8 +53,8 @@ pub fn check(host: &mut dyn ServerHost, player: PlayerRef) {
 }
 
 /// Battle Axe: a held axe with enough combat enchantments.
-pub fn battle_axe(host: &mut dyn ServerHost, player: PlayerRef) {
-    let Some(stack) = util::held(host, player) else {
+pub fn battle_axe(host: &mut dyn ServerHost, player: PlayerRef, held: Option<&ItemStack>) {
+    let Some(stack) = held else {
         return;
     };
     if !stack.item().id(host).ends_with("_axe") {

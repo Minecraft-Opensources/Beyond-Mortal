@@ -1,4 +1,12 @@
-**Update now if you run 1.0.0:** this fixes lost ores.
+## 1.0.2: less server work each tick
+
+No new features and no intended change in behaviour.
+
+- What a player holds and wears is read once a tick. Before, the whole inventory was copied several times a tick to see the held item.
+- Enchantment level lookups and settings reads build less text.
+- Only homing arrows are processed every tick; other arrows are checked once a second.
+
+**Not tested in game.** The unit tests and `cargo horizon-mod check` pass. The speed gain was not measured. The in-game results below are from 1.0.1.
 
 ## Fixed in 1.0.1
 
@@ -139,22 +147,22 @@ Horizon may log `Couldn't load tag ... missing following references` while start
 
 **Motherlode, before and after**
 
-![Coal vein](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/vein_before.png)
-![Vein mined](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/vein_after.png)
+![Coal vein](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/vein_before.png)
+![Vein mined](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/vein_after.png)
 
 **Item details**
 
-![Enchantment names](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/tooltip.png)
-![Core description](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/core.png)
+![Enchantment names](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/tooltip.png)
+![Core description](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/core.png)
 
 **In-game guide**
 
-![Guide menu](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/guide.png)
-![Enchantment details](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/guide_list.png)
-![Core recipe](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/guide_recipe.png)
-![Operator settings](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/settings.png)
+![Guide menu](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/guide.png)
+![Enchantment details](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/guide_list.png)
+![Core recipe](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/guide_recipe.png)
+![Operator settings](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/settings.png)
 
 **Mortal's Crown, standing and running**
 
-![Crown and cape](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/cape_still.png)
-![Cape while running](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.1/docs/images/cape_run.png)
+![Crown and cape](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/cape_still.png)
+![Cape while running](https://raw.githubusercontent.com/Minecraft-Opensource/Beyond-Mortal/v1.0.2/docs/images/cape_run.png)

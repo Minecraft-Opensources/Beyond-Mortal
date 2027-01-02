@@ -2,7 +2,7 @@
 //! beforehand (on the attack, or each tick) and world effects are queued for the next tick.
 use std::collections::{HashMap, HashSet};
 
-use mod_api::{EquipmentSlot, ItemDrop, LivingDropsEvent, ServerHost};
+use mod_api::{ItemDrop, LivingDropsEvent, ServerHost};
 
 use crate::{config, fx, util};
 
@@ -68,24 +68,24 @@ pub struct Armor {
 }
 
 impl Armor {
-    pub fn note(&mut self, host: &dyn ServerHost, player: mod_api::PlayerRef, id: i32) {
-        let bulwark = crate::gear::in_hands(host, player, "shield", "bulwark");
-        let retaliation = crate::gear::in_hands(host, player, "shield", "retaliation");
+    pub fn note(&mut self, host: &dyn ServerHost, worn: &util::Worn, id: i32) {
+        let bulwark = worn.in_hands(host, "shield", "bulwark");
+        let retaliation = worn.in_hands(host, "shield", "retaliation");
         if bulwark > 0 || retaliation > 0 {
             self.shields.insert(id, (bulwark, retaliation));
         }
-        let phantom = util::worn_level(host, player, EquipmentSlot::Chest, "phantom_step");
-        let meteor = util::worn_level(host, player, EquipmentSlot::Feet, "meteor_crash");
+        let phantom = util::of(worn.chest.as_ref(), "phantom_step");
+        let meteor = util::of(worn.feet.as_ref(), "meteor_crash");
         if phantom > 0 {
             self.phantom.insert(id, phantom);
         }
         if meteor > 0 {
             self.meteor.insert(id, meteor);
         }
-        if util::worn_level(host, player, EquipmentSlot::Chest, "titans_heart") > 0 {
+        if util::of(worn.chest.as_ref(), "titans_heart") > 0 {
             self.titan.insert(id);
         }
-        if util::worn_level(host, player, EquipmentSlot::Feet, "moon_leap") > 0 {
+        if util::of(worn.feet.as_ref(), "moon_leap") > 0 {
             self.moon.insert(id);
         }
     }

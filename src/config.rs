@@ -141,6 +141,10 @@ pub fn get(page: &str, key: &str) -> i32 {
         return 0;
     };
     let values = VALUES.read().unwrap_or_else(|e| e.into_inner());
+    // Nothing changed by an admin: no key to build.
+    if values.is_empty() {
+        return default;
+    }
     values
         .get(&format!("{page}.{key}"))
         .map_or(default, |v| (*v).clamp(min, max))

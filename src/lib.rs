@@ -91,10 +91,11 @@ impl Mod {
         let mut armor = combat::Armor::default();
         for player in host.players().server_players() {
             let id = player.entity().id();
-            armor.note(host, player, id as i32);
-            worn(host, player, tick);
-            gear::tick(host, player, tick);
-            let storm = gear::in_hands(host, player, "trident", "maelstrom");
+            let gear_now = util::Worn::read(host, player);
+            armor.note(host, &gear_now, id as i32);
+            worn(host, player, &gear_now, tick);
+            gear::tick(host, player, &gear_now, tick);
+            let storm = gear_now.in_hands(host, "trident", "maelstrom");
             if storm > 0 {
                 self.state()
                     .maelstrom
@@ -114,7 +115,7 @@ impl Mod {
                 awards::check(host, player);
             }
 
-            let wings = util::worn_level(host, player, EquipmentSlot::Chest, "comet_wings");
+            let wings = util::of(gear_now.chest.as_ref(), "comet_wings");
             if wings > 0
                 && tick.is_multiple_of(10)
                 && host.living(player.entity()).and_then(|l| l.is_gliding(host)) == Some(true)
@@ -173,9 +174,17 @@ impl Mod {
         }
     }
 
-    fn arrows(&self, host: &mut dyn ServerHost) {
-        let arrows: Vec<(u32, bow::Shot)> =
-            self.state().arrows.iter().map(|(k, v)| (*k, *v)).collect();
+    fn arrows(&self, host: &mut dyn ServerHost, tick: u64) {
+        // Only homing arrows need work every tick; the rest are checked once a second
+        // to forget the ones that are gone.
+        let sweep = tick.is_multiple_of(20);
+        let arrows: Vec<(u32, bow::Shot)> = self
+            .state()
+            .arrows
+            .iter()
+            .filter(|(_, shot)| sweep || shot.seeker)
+            .map(|(k, v)| (*k, *v))
+            .collect();
         for (id, shot) in arrows {
             let Some(arrow) = host.entity(id) else {
                 self.state().arrows.remove(&id);
@@ -206,15 +215,15 @@ fn hold_effect(host: &mut dyn ServerHost, player: PlayerRef, effect: &str) {
 }
 
 /// What worn enchantments do as time passes.
-fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
+fn worn(host: &mut dyn ServerHost, player: PlayerRef, gear: &util::Worn, tick: u64) {
     let me = player.entity();
     let id = me.id();
     if tick.is_multiple_of(3) {
-        crown::aura(host, player, tick);
+        crown::aura(host, player, gear.head.as_ref(), tick);
     }
     if tick.is_multiple_of(10) {
-        awards::battle_axe(host, player);
-        let haste = util::held_level(host, player, "haste");
+        awards::battle_axe(host, player, gear.main.as_ref());
+        let haste = util::of(gear.main.as_ref(), "haste");
         if haste > 0
             && let Some(key) = host.effect_key("minecraft:haste")
             && let Some(living) = host.living(me)
@@ -223,7 +232,7 @@ fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
             let amplifier = haste.min(3) as i32 - 1;
             living.add_effect(host, &ActiveEffect::new(key, 25, amplifier, false, false, true));
         }
-        if util::worn_level(host, player, EquipmentSlot::Head, "owl_sight") > 0 {
+        if util::of(gear.head.as_ref(), "owl_sight") > 0 {
             hold_effect(host, player, "minecraft:night_vision");
             let dark = me.position(host).zip(me.level(host)).is_some_and(|(p, level)| {
                 let block = p.map(|c| c.floor() as i32);
@@ -233,7 +242,7 @@ fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
                 fx::on(host, id, "owl_sight");
             }
         }
-        if util::worn_level(host, player, EquipmentSlot::Head, "tidecaller") > 0 {
+        if util::of(gear.head.as_ref(), "tidecaller") > 0 {
             hold_effect(host, player, "minecraft:water_breathing");
             if me.is_under_water(host) == Some(true) {
                 fx::on(host, id, "tidecaller");
@@ -242,7 +251,7 @@ fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
     }
     // Owl Sight: eyes that glow at night and in the dark.
     if tick.is_multiple_of(4)
-        && util::worn_level(host, player, EquipmentSlot::Head, "owl_sight") > 0
+        && util::of(gear.head.as_ref(), "owl_sight") > 0
         && let (Some(eye), Some(view), Some(level)) =
             (me.eye_position(host), me.view_vector(host), me.level(host))
     {
@@ -258,7 +267,7 @@ fn worn(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
     }
     if tick.is_multiple_of(4)
         && me.is_sprinting(host) == Some(true)
-        && util::worn_level(host, player, EquipmentSlot::Legs, "windrunner") > 0
+        && util::of(gear.legs.as_ref(), "windrunner") > 0
     {
         fx::on(host, id, "windrunner");
     }
@@ -711,7 +720,7 @@ impl Hooks for Mod {
         };
         self.run_later(host);
         self.each_player(host, tick);
-        self.arrows(host);
+        self.arrows(host, tick);
     }
 
     fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
@@ -744,8 +753,11 @@ impl Hooks for Mod {
             .enchantments
             .iter()
             .filter_map(|(id, level)| {
-                let name = id.to_string();
-                let allowed = config::effective(name.strip_prefix(util::NS)?, level);
+                // Runs for every level read: no string is built for other namespaces.
+                if id.namespace() != util::NS.trim_end_matches(':') {
+                    return None;
+                }
+                let allowed = config::effective(id.path(), level);
                 (allowed != level).then(|| (id.clone(), allowed))
             })
             .collect();

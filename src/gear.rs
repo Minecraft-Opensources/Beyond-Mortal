@@ -1,18 +1,11 @@
 //! Trident, fishing rod, shield, mace and movement enchantments.
-use mod_api::{ActiveEffect, EntityRef, EquipmentSlot, ItemStack, PlayerRef, ServerHost};
+use mod_api::{ActiveEffect, EntityRef, PlayerRef, ServerHost};
 
 use crate::{bow, config, fx, util};
 
 /// The level of `name` on the player's main or off hand item whose id ends in `item`.
 pub fn in_hands(host: &dyn ServerHost, player: PlayerRef, item: &str, name: &str) -> u32 {
-    let matching = |s: &ItemStack| s.item().id(host).ends_with(item);
-    let main = util::held(host, player).filter(matching).map_or(0, |s| util::level(&s, name));
-    let off = host
-        .living(player.entity())
-        .and_then(|l| l.equipment(host, EquipmentSlot::OffHand))
-        .filter(matching)
-        .map_or(0, |s| util::level(&s, name));
-    main.max(off)
+    util::Worn::read(host, player).in_hands(host, item, name)
 }
 
 /// The velocity that carries something from `from` toward `to`: faster when farther, with a
@@ -144,10 +137,10 @@ fn magnetism(host: &mut dyn ServerHost, player: PlayerRef, level: u32) {
 }
 
 /// What gear does as time passes: Tidal Rush and Magnetism.
-pub fn tick(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
+pub fn tick(host: &mut dyn ServerHost, player: PlayerRef, worn: &util::Worn, tick: u64) {
     let me = player.entity();
     if tick.is_multiple_of(10) {
-        let rush = in_hands(host, player, "trident", "tidal_rush");
+        let rush = worn.in_hands(host, "trident", "tidal_rush");
         if rush > 0
             && me.is_in_water(host) == Some(true)
             && let Some(key) = host.effect_key("minecraft:dolphins_grace")
@@ -158,7 +151,7 @@ pub fn tick(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
         }
     }
     if tick.is_multiple_of(4) && player.is_secondary_use_active(host) != Some(true) {
-        let level = util::worn_level(host, player, EquipmentSlot::Legs, "magnetism");
+        let level = util::of(worn.legs.as_ref(), "magnetism");
         if level > 0 {
             magnetism(host, player, level);
         }

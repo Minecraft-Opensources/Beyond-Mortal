@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use mod_api::{ConfigPath, EquipmentSlot, ItemStack, PlayerRef, ServerHost, Tag, Text};
+use mod_api::{ConfigPath, ItemStack, PlayerRef, ServerHost, Tag, Text};
 
 use crate::{anvil, fx};
 
@@ -116,13 +116,9 @@ pub fn cape(feet: [f64; 3], yaw: f32, motion: Motion, time: f64) -> Vec<[f64; 3]
 static LAST: Mutex<BTreeMap<u128, (u64, [f64; 3])>> = Mutex::new(BTreeMap::new());
 
 /// The gold ring above the wearer's head and the red cape behind them.
-pub fn aura(host: &mut dyn ServerHost, player: PlayerRef, tick: u64) {
+pub fn aura(host: &mut dyn ServerHost, player: PlayerRef, head: Option<&ItemStack>, tick: u64) {
     let me = player.entity();
-    let worn = host
-        .living(me)
-        .and_then(|l| l.equipment(host, EquipmentSlot::Head))
-        .is_some_and(|s| is_crown(&s));
-    if !worn {
+    if !head.is_some_and(is_crown) {
         return;
     }
     let (Some(feet), Some(eye), Some(level)) =
